@@ -71,3 +71,17 @@ test('HTTP handler fails closed, hides configuration and limits repeated attempt
   for (let n = 0; n < 5; n++) assert.equal((await send('POST', json)).code, 400)
   assert.equal((await send('POST', json)).code, 429)
 })
+
+test('two independent inboxes are required when a copy is configured', async () => {
+  const config = mailConfig({ ...env, CONTACT_CC: 'other@example.org' })
+  assert.equal(mailConfig({ ...env, CONTACT_CC: env.CONTACT_TO }), null)
+  assert.equal(mailConfig({ ...env, CONTACT_CC: 'one@example.org,two@example.org' }), null)
+  const fields = validate(data)
+  await assert.rejects(sendInquiry(fields, config, () => ({ sendMail: () => ({ accepted: [env.CONTACT_TO] }) })))
+  await sendInquiry(fields, config, () => ({
+    sendMail({ to, cc }) {
+      assert.equal(cc, 'other@example.org')
+      return { accepted: [to, cc] }
+    },
+  }))
+})

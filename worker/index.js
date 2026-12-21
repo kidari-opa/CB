@@ -1,0 +1,26 @@
+import { LogLevel, WorkerMailer } from 'worker-mailer'
+import { handleInquiry } from './inquiry.js'
+
+async function deliver(message, options) {
+  // Use implicit TLS. Never send credentials over a plaintext socket.
+  const transport = await WorkerMailer.connect({
+    host: options.host, port: options.port, secure: true,
+    credentials: { username: options.auth.user, password: options.auth.pass },
+    authType: ['login', 'plain'], logLevel: LogLevel.NONE,
+    socketTimeoutMs: 7000, responseTimeoutMs: 6000,
+  })
+  try {
+    await transport.send({ ...message, from: { name: message.from.name, email: message.from.address } })
+  } finally {
+    await transport.close()
+  }
+}
+
+export default {
+  fetch(request, env) {
+    const path = new URL(request.url).pathname
+    if (path === '/api/inquiry') return handleInquiry(request, env, deliver)
+    if (path.startsWith('/api/')) return new Response(null, { status: 404 })
+    return env.ASSETS.fetch(request)
+  },
+}
