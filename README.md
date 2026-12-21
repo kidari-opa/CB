@@ -10,7 +10,7 @@
 
 ## Cloudflare Workers 배포
 
-[공개 사이트](https://cb-instructors.chungbuk-leisure-culture.workers.dev/)는 [wrangler.jsonc](wrangler.jsonc)에서 지정한 cb-instructors Worker가 제공합니다. 정적 파일과 /api/inquiry가 같은 주소에서 동작합니다. GitHub에 올린 뒤 Cloudflare로 직접 배포하는 방식입니다. 저장소 푸시 자체가 배포를 실행하지 않습니다.
+[공개 사이트](https://cb-instructors.cb-leisure.workers.dev/)는 [wrangler.jsonc](wrangler.jsonc)에서 지정한 cb-instructors Worker가 제공합니다. 정적 파일과 /api/inquiry가 같은 주소에서 동작합니다. 사이트 변경은 [저장소 작업 지침](AGENTS.md)에 따라 반영합니다. 검토한 변경을 main에 로컬 커밋한 뒤 인증된 환경에서 `npm run release`를 실행하면 테스트, 빌드, GitHub 푸시, Cloudflare 배포, 운영 확인을 차례로 진행합니다. 단순 푸시만으로는 배포되지 않습니다. 운영 확인만 하려면 `npm run release -- --verify`를 사용합니다.
 
 - Cloudflare 대시보드의 Workers & Pages → cb-instructors → Settings → Variables and Secrets에서 수신 주소와 인증 정보를 **Secret** 유형으로 관리합니다.
 - Gmail로 보내려면 두 수신처 중 하나가 발신할 Gmail 계정이어야 합니다. [Google 앱 비밀번호](https://myaccount.google.com/apppasswords)에서 전용 비밀번호를 만들고 GMAIL_APP_PASSWORD에 저장한 뒤 Deploy를 누릅니다. 일반 로그인 비밀번호는 사용하지 않습니다. 2단계 인증을 켜야 하며 일부 계정은 앱 비밀번호 발급이 제한됩니다.

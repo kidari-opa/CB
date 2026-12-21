@@ -11,8 +11,10 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env.local server.js",
     "test": "node --test",
-    "deploy": "npm run build && wrangler deploy",
-    "cf:dev": "npm run build && wrangler dev --local"
+    "deploy": "npm run build && wrangler deploy --keep-vars",
+    "cf:dev": "npm run build && wrangler dev --local",
+    "postbuild": "node scripts/version.js",
+    "release": "node scripts/release.js"
   },
   "dependencies": {
     "express": "^5.3.0",
