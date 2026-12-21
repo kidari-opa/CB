@@ -339,7 +339,7 @@ dialog::backdrop { background: rgba(7,21,17,.5); backdrop-filter: blur(4px); }
 @media (max-width: 520px) {
   :root { --header: 64px; --gutter: 5.2%; }
   .brand { font-size: 17.5px; gap: 6px; }
-  .brand img { width: 32px; height: 33px; }
+  .brand img { width: 32px; height: 32px; }
   .menu svg { width: 26px; }
   .right-tools { gap: 8px; }
   .head-cta { min-height: 35px; padding-inline: 14px; }

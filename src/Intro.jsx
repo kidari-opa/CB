@@ -8,7 +8,7 @@ const nav = [
   ['faq', '자주 묻는 질문'],
 ]
 export function Brand() {
-  return <a className="brand" href="#home"><img src="/symbol.svg" width="43" height="42" alt="" />충북여가문화협회</a>
+  return <a className="brand" href="#home"><img src="/association-logo.png" width="44" height="44" alt="" />충북여가문화협회</a>
 }
 
 export function Header() {
