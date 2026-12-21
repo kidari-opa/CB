@@ -1,0 +1,73 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mailConfig, sendInquiry, validate } from '../server/mailer.js'
+import inquiry from '../api/inquiry.js'
+
+const data = {
+  organization: ' 테스트 기관 ', manager: '담당자', phone: '043-000-0000',
+  instructor: '01', message: '고령자 프로그램\n문의합니다.', consent: 'yes', website: '',
+}
+const env = {
+  SMTP_USER: 'test', SMTP_PASSWORD: 'invalid',
+  CONTACT_TO: 'admin@example.org',
+}
+
+test('only known fields and instructor IDs reach the fixed mailbox', async () => {
+  const fields = validate({ ...data, to: 'another@example.org', from: 'user@example.org' })
+  assert.equal(fields.organization, '테스트 기관')
+  assert.match(fields.instructor, /김지영/)
+  assert.equal(fields.to, undefined)
+  assert.equal(validate({ ...data, instructor: '' }).instructor, '협회 추천')
+  const config = mailConfig(env)
+  await sendInquiry(fields, config, () => ({
+    sendMail(message) {
+      assert.equal(message.to, env.CONTACT_TO)
+      assert.equal(message.from.address, env.CONTACT_TO)
+      assert.ok(message.text.includes(fields.message))
+      assert.equal(message.html, undefined)
+      return { accepted: [message.to] }
+    },
+  }))
+  await assert.rejects(sendInquiry(fields, config, () => ({ sendMail: () => ({ accepted: [] }) })))
+})
+
+test('bad contact details, bot submissions, oversized requests and missing consent are rejected', () => {
+  for (const change of [
+    { consent: undefined }, { consent: 'no' }, { phone: 'abcd' }, { phone: '010\n00000000' },
+    { message: ' ' }, { message: '한'.repeat(1501) }, { manager: [] }, { organization: '\n이름' },
+    { instructor: 'not-registered' }, { website: 'bot' },
+  ]) assert.equal(validate({ ...data, ...change }), null)
+})
+
+test('the server defaults to encrypted SMTP and requires credentials', () => {
+  assert.equal(mailConfig({}), null)
+  assert.equal(mailConfig({ ...env, SMTP_PASSWORD: '' }), null)
+  assert.equal(mailConfig({ ...env, CONTACT_TO: 'a@example.org,b@example.org' }), null)
+  assert.equal(mailConfig(env).options.secure, true)
+  assert.equal(mailConfig({ ...env, SMTP_PORT: '587' }).options.requireTLS, true)
+})
+
+test('HTTP handler fails closed, hides configuration and limits repeated attempts', async () => {
+  const send = async (method, headers) => {
+    const response = {
+      setHeader() {},
+      status(status) { this.code = status; return this },
+      json(body) { this.body = body },
+      end() {},
+    }
+    await inquiry({ method, headers, ip: 'test', body: {} }, response)
+    return response
+  }
+  const json = { 'content-type': 'application/json' }
+  delete process.env.SMTP_PASSWORD
+  assert.deepEqual((await send('GET')).body, { ready: false })
+  assert.equal((await send('POST', json)).code, 503)
+  Object.assign(process.env, env, { SMTP_FROM: 'sender@example.org' })
+  assert.deepEqual((await send('GET')).body, { ready: true })
+  assert.equal((await send('PUT', {})).code, 405)
+  assert.equal((await send('POST', {})).code, 415)
+  assert.equal((await send('POST', { ...json, 'content-length': '65535' })).code, 413)
+  assert.equal((await send('POST', { ...json, 'sec-fetch-site': 'cross-site' })).code, 403)
+  for (let n = 0; n < 5; n++) assert.equal((await send('POST', json)).code, 400)
+  assert.equal((await send('POST', json)).code, 429)
+})
