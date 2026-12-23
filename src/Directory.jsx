@@ -50,7 +50,7 @@ export default function Directory({ field, setField, choose }) {
             <select id="filter-audience" value={audience} onChange={e => setAudience(e.target.value)}>
               <option value="">모든 대상</option>{audiences.map(a => <option key={a}>{a}</option>)}
             </select><ChevronDown size={18} aria-hidden="true" /></label>
-          <label className="search"><span className="sr-only">강사 검색</span><Search size={19} aria-hidden="true" />
+          <label className="search"><span className="sr-only">강사 검색</span><Search size={19} aria-hidden="false" />
             <input id="filter-query" type="search" placeholder="이름, 프로그램 검색" value={query} onChange={e => setQuery(e.target.value)} /></label>
         </div>
       </div>
