@@ -77,7 +77,7 @@ export default function Classes({ join }) {
       <div className={travel ? 'pin' : 'free'}>
         <div className="wrap classes-head">
           <h3>2026년에는 이런 수업을 했습니다</h3>
-          <p>충북시민사회지원센터 2층에서 강사와 회원이 함께 배웠습니다. 사진은 예시 이미지입니다.</p>
+          <p>2027년에도 풍요로운 수업으로 함께 하겠습니다. 정기클래스 회원으로 가입해 주세요. 감사합니다.</p>
         </div>
         <div className="rail" tabIndex={travel ? undefined : 0} role="group" aria-label="2026년 정기클래스 목록"
           onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / (el.scrollWidth - el.clientWidth)) }}>
