@@ -59,7 +59,7 @@ export default function Directory({ field, setField, choose }) {
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map(p => <motion.li key={p.id} layout initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .94 }} transition={{ duration: .35 }}>
             <button type="button" aria-haspopup="dialog" onClick={() => setOpen(p)}>
-              <span className="person-art"><img src={p.photo} alt="" width="378" height="506" loading="lazy" />{sampleProfiles && <em>예시</em>}</span>
+              <span className="person-art"><img src={p.photo} alt="" width="378" height="506" loading="lazy" /></span>
               <span className="field">{p.category}</span>
               <strong>{p.name} <small>강사</small></strong>
               <span className="person-title">{p.title}</span>
