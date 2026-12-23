@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mailConfig, sendInquiry, validate } from '../server/mailer.js'
+import { composeMessage } from '../server/inquiry.js'
 import inquiry from '../api/inquiry.js'
 
 const data = {
@@ -37,6 +38,22 @@ test('bad contact details, bot submissions, oversized requests and missing conse
     { message: ' ' }, { message: '한'.repeat(1501) }, { manager: [] }, { organization: '\n이름' },
     { instructor: 'not-registered' }, { website: 'bot' },
   ]) assert.equal(validate({ ...data, ...change }), null)
+})
+
+test('topic and audience accept only published choices, and sharing needs a chosen instructor and consent', () => {
+  const chosen = validate({ ...data, topic: '건강·체조', audience: '어르신', share: 'yes' })
+  assert.equal(chosen.topic, '건강·체조')
+  assert.equal(chosen.audience, '어르신')
+  assert.equal(chosen.share, true)
+  const plain = validate(data)
+  assert.deepEqual([plain.topic, plain.audience, plain.share], ['미정', '미정', false])
+  assert.equal(validate({ ...data, instructor: '', share: 'yes' }).share, false)
+  for (const change of [{ topic: '기타\nBcc: x' }, { audience: '임의 값' }, { topic: ['건강·체조'] }]) {
+    assert.equal(validate({ ...data, ...change }), null)
+  }
+  const text = value => composeMessage(validate({ ...data, share: value }), mailConfig(env)).text
+  assert.match(text('yes'), /희망 강사에게 정보 전달: 동의\n/)
+  assert.match(text(undefined), /희망 강사에게 정보 전달: 동의하지 않음/)
 })
 
 test('the server defaults to encrypted SMTP and requires credentials', () => {

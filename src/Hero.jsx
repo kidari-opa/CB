@@ -1,0 +1,42 @@
+import { motion, useScroll, useTransform } from 'motion/react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { fields } from './catalog'
+import { Scene, sceneColor } from './art'
+import { useStill } from './ui'
+
+function Arch({ field, index, scrollY, browse }) {
+  const y = useTransform(scrollY, [0, 900], [0, -40 - index * 46])
+  return <motion.li style={{ y, '--i': index }}>
+    <a href="#instructors" onClick={() => browse(field.name)} aria-label={`${field.name} 강사 보기`}>
+      <span className="arch" style={{ background: sceneColor[field.name] }}><Scene field={field.name} /></span>
+      <span className="plinth"><b>{field.name}<ArrowUpRight size={20} aria-hidden="true" /></b><small>{field.programs.map(p => <span key={p}>{p}</span>)}</small></span>
+    </a>
+  </motion.li>
+}
+
+export default function Hero({ browse }) {
+  const still = useStill()
+  const { scrollY } = useScroll()
+  const scale = useTransform(scrollY, [0, 900], [1, .88])
+  const copyY = useTransform(scrollY, [0, 600], [0, -70])
+  const copyOpacity = useTransform(scrollY, [120, 520], [1, 0])
+  return <section id="home" className="hero" aria-label="강사 매칭 서비스">
+    <motion.div className="hero-frame" style={still ? undefined : { scale }}>
+      <svg className="hero-arcs" viewBox="0 0 1400 860" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill="none">
+        <g stroke="#C9930F" strokeWidth="74" opacity=".5"><circle cx="330" cy="900" r="560" /><circle cx="330" cy="900" r="410" /></g>
+        <g stroke="#EDC25A" strokeWidth="74" opacity=".6"><circle cx="1090" cy="900" r="700" /><circle cx="1090" cy="900" r="550" /></g>
+      </svg>
+      <motion.div className="hero-copy" style={still ? undefined : { y: copyY, opacity: copyOpacity }}>
+        <h1><span>기관이 찾는 강사,</span><span>협회가 연결합니다</span></h1>
+        <p>사회복지시설과 기관에 여가·문화·건강 분야의 전문 강사를 매칭합니다.</p>
+        <div className="actions">
+          <a className="button dark" href="#instructors" onClick={() => browse('')}>강사 찾기 <ArrowRight size={20} /></a>
+          <a className="button light" href="#contact">문의하기</a>
+        </div>
+      </motion.div>
+      <ul className="arcade" aria-label="매칭 분야">
+        {fields.map((field, i) => <Arch key={field.name} field={field} index={i} scrollY={scrollY} browse={browse} />)}
+      </ul>
+    </motion.div>
+  </section>
+}

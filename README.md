@@ -1,11 +1,35 @@
 # 충북여가문화협회 강사 매칭
 
-복지시설·학교·기관 담당자가 프로그램별 강사를 비교한 뒤 협회에 상담을 신청하는 반응형 웹사이트입니다. 강사 정보와 문의 양식, 매칭 절차, 협회 소개, 자주 묻는 질문, 개인정보처리방침을 한 페이지에 구성했습니다.
+복지시설·학교·기관 담당자가 프로그램별 강사를 비교한 뒤 협회에 상담을 신청하는 반응형 웹사이트입니다. 협회 소개, 정기클래스, 매칭 분야, 강사 찾기, 매칭 절차, 자주 묻는 질문, 문의하기를 한 페이지에 담았고 개인정보처리방침은 [privacy.html](privacy.html)로 따로 제공합니다.
+
+## 이전 사이트 복구
+
+2026년 12월 23일 개편 전 사이트는 `backup/2026-12-23-previous-site` 브랜치에 그대로 보관했습니다. 되돌리려면 main에서 아래 명령으로 파일을 복원해 커밋한 뒤 배포합니다. 기록을 지우지 않으므로 새 사이트로 다시 돌아올 수도 있습니다.
+
+```sh
+git fetch origin backup/2026-12-23-previous-site
+git rm -r -q .
+git checkout FETCH_HEAD -- .
+git commit -m "이전 사이트로 복구"
+npm ci
+npm run release
+```
+
+## 파일 구성
+
+| 내용 | 파일 |
+|---|---|
+| 강사, 매칭 분야, 정기클래스 | [src/catalog.js](src/catalog.js) |
+| 강사 초상, 분야·정기클래스 그림(SVG) | [src/art.jsx](src/art.jsx) |
+| 화면별 구성 | [src](src)의 `Hero`, `About`, `Classes`, `Fields`, `Directory`, `Steps`, `Faq`, `Contact` |
+| 개인정보처리방침 | [privacy.html](privacy.html) |
+| 문의 검사와 메일 발송 | [server/inquiry.js](server/inquiry.js) |
+| 색과 배치 | [src/style.css](src/style.css) |
 
 ## 운영 준비
 
-1. [강사 목록](src/catalog.js)에 사진 공개 동의를 받은 실제 강사와 프로그램을 등록합니다. 예시 사진은 [public/photos](public/photos)에 있으며 8명의 이름과 소개는 가상입니다. 강사별 고유 ID를 유지하고 분야는 `categories` 항목을 사용합니다. 교체 후 `sampleProfiles`를 `false`로 변경합니다.
-2. [개인정보처리방침과 동의문](src/Contact.jsx)의 담당 부서, 권리 행사 창구, 시행일, 수집 항목 및 보관 기한을 실제 운영 방식에 맞게 확인합니다. 초안은 다음메일과 Gmail 수신, 협회 직접 회신, 최대 90일 보관을 전제로 작성했습니다. 호스팅과 메일 업체의 처리위탁 및 국외이전 여부도 확인하세요. 두 수신함의 문의 메일과 발신함 사본은 담당자가 기한 안에 휴지통까지 파기해야 합니다. 사이트가 받은편지함에서 메일을 자동 삭제하지 않습니다.
+1. [강사 목록](src/catalog.js)에 공개에 동의한 실제 강사와 프로그램을 등록합니다. 지금 등록된 8명은 화면 구성을 위한 가상 인물이며 사이트에도 ‘예시’로 표시됩니다. 강사별 고유 ID를 유지하고 분야는 `fields`의 이름을 사용합니다. 초상은 `src/art.jsx`의 `Portrait`가 ID에 맞춰 그립니다. 교체 후 `sampleProfiles`를 `false`로 바꾸면 예시 표시가 사라집니다.
+2. [개인정보처리방침](privacy.html)과 [문의 동의문](src/Contact.jsx)의 담당 부서, 권리 행사 창구, 시행일, 수집 항목 및 보관 기한을 실제 운영 방식에 맞게 확인합니다. 초안은 다음메일과 Gmail 수신, 협회 직접 회신, 최대 90일 보관을 전제로 작성했습니다. 호스팅과 메일 업체의 처리위탁 및 국외이전 여부도 확인하세요. 두 수신함의 문의 메일과 발신함 사본은 담당자가 기한 안에 휴지통까지 파기해야 합니다. 사이트가 받은편지함에서 메일을 자동 삭제하지 않습니다.
 3. 운영 서버에 아래 환경 변수를 입력하고 HTTPS로 배포합니다. 실서버에서 테스트 문의를 한 건 보내 정상 수신과 스팸함 분류 여부를 확인한 뒤 접수를 시작합니다.
 
 ## Cloudflare Workers 배포
@@ -67,11 +91,12 @@ npm start
 - **Vercel** — 저장소의 루트를 가져와 Vite 프리셋과 `dist` 출력 폴더를 사용합니다. 서버 함수 [api/inquiry.js](api/inquiry.js)가 함께 배포되도록 설정하고 메일 변수를 등록합니다. 배포 환경에서 외부 SMTP 연결과 수신을 확인합니다.
 - GitHub Pages처럼 정적 파일만 제공하는 호스팅에서는 문의 API가 동작하지 않습니다. 빌드 산출물에 수신 주소를 직접 입력하지 마세요.
 
-문의는 서버에서 유효성, 개인정보 동의, 자동 입력 여부를 검사한 뒤 일반 텍스트 메일로 보냅니다. 자체 Node 서버의 접속 주소별 요청 제한은 인스턴스 메모리 기준 10분당 5회입니다. 여러 인스턴스로 운영하는 경우 호스팅 방화벽에서도 동일한 제한을 적용하고 신뢰하는 프록시 설정을 검토합니다. 강사 북마크는 현재 화면에서만 유지됩니다.
+문의는 서버에서 유효성, 개인정보 동의, 자동 입력 여부를 검사한 뒤 일반 텍스트 메일로 보냅니다. 자체 Node 서버의 접속 주소별 요청 제한은 인스턴스 메모리 기준 10분당 5회입니다. 여러 인스턴스로 운영하는 경우 호스팅 방화벽에서도 동일한 제한을 적용하고 신뢰하는 프록시 설정을 검토합니다. 희망 분야와 참여 대상은 선택 항목이며, 강사에게 문의 정보를 전달하는 동의는 강사를 직접 고른 경우에만 받습니다.
 
 ## 디자인 및 출처
 
-- [Motion Animate Web](https://github.com/BerkCanpolat/Motion-Animate-Web)의 스크롤 연동과 전환 방식을 참고해 화면을 새로 작성했습니다.
-- [Motion](https://github.com/motiondivision/motion)으로 사진의 스크롤 효과, 슬라이드 전환 및 강사 목록 재배치를 구현했습니다. 움직임 줄이기 설정을 지원합니다.
-- 사진은 이 프로젝트용으로 AI 생성한 예시 이미지입니다. 협회의 실적 또는 특정 강사의 신원 확인 자료가 아닙니다.
-- [Pretendard](https://github.com/orioncactus/pretendard)는 [SIL OFL](public/pretendard-LICENSE.txt)이 적용되며 사이트에서 직접 제공합니다. 아이콘은 [Lucide](https://lucide.dev/)를 사용합니다.
+- 색과 아치 모양은 협회 로고에서 가져왔습니다. 사진은 쓰지 않으며 모든 그림은 이 저장소에서 직접 그린 SVG입니다. 공유용 이미지 `public/og.png`도 첫 화면 그림으로 만들었습니다.
+- [Motion Animate Web](https://github.com/BerkCanpolat/Motion-Animate-Web)의 스크롤 연동 방식을 참고해 코드는 새로 작성했습니다.
+- [Motion](https://github.com/motiondivision/motion)으로 첫 화면 축소, 글자 색 채움, 정기클래스 가로 이동, 아치 그리기를 구현했습니다. 움직임 줄이기 설정을 지원합니다.
+- 빌드할 때 [scripts/prerender.js](scripts/prerender.js)가 본문을 HTML로 미리 만들어 검색 엔진이 내용을 읽을 수 있습니다.
+- [Wanted Sans](https://github.com/wanteddev/wanted-sans)는 [SIL OFL](public/wanted-sans-LICENSE.txt)이 적용되며 사이트에서 직접 제공합니다. 아이콘은 [Lucide](https://lucide.dev/)를 사용합니다.

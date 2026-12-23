@@ -1,4 +1,4 @@
-import { instructors, sampleProfiles } from '../src/catalog.js'
+import { audiences, fields as topics, instructors, sampleProfiles } from '../src/catalog.js'
 
 export function validate(data) {
   if (!data || data.website || data.consent !== 'yes') return null
@@ -15,6 +15,14 @@ export function validate(data) {
   result.instructor = profile
     ? [profile.name, profile.category, sampleProfiles && '예시 프로필과 유사한 수업 요청'].filter(Boolean).join(' · ')
     : '협회 추천'
+  // Optional choices must match the published lists. Blank means undecided.
+  for (const [key, choices] of [['topic', topics.map(f => f.name)], ['audience', audiences]]) {
+    const value = data[key] ?? ''
+    if (value !== '' && !choices.includes(value)) return null
+    result[key] = value || '미정'
+  }
+  // Contact details may go to the chosen instructor only with this separate consent.
+  result.share = Boolean(profile) && data.share === 'yes'
   return result
 }
 
@@ -43,7 +51,7 @@ export function mailConfig(env) {
 }
 
 export function composeMessage(fields, config) {
-  const { organization, manager, phone, instructor, message } = fields
+  const { organization, manager, phone, instructor, topic, audience, share, message } = fields
   return {
     from: { name: '충북여가문화협회', address: config.from },
     to: config.to,
@@ -51,7 +59,8 @@ export function composeMessage(fields, config) {
     subject: '[충북여가문화협회] 새로운 강사 매칭 문의',
     text: [
       '기관명: ' + organization, '담당자: ' + manager, '연락처: ' + phone,
-      '희망 강사: ' + instructor, '개인정보 수집·이용: 동의',
+      '희망 강사: ' + instructor, '희망 분야: ' + topic, '참여 대상: ' + audience,
+      '개인정보 수집·이용: 동의', '희망 강사에게 정보 전달: ' + (share ? '동의' : '동의하지 않음'),
       '접수 시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
       '', '문의 내용', message,
     ].join('\n'),
