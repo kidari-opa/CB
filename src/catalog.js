@@ -1,124 +1,124 @@
-// 사이트에 표시되는 강사, 분야, 정기클래스 내용입니다. 서버의 문의 검증에서도 이 목록을 사용합니다.
+// 사이트에 표시되는 강사, 분야, 정기클래스 내용입니다. focus는 좁은 칸에서 사진을 자를 때 가운데에 둘 가로 위치입니다. 서버의 문의 검증에서도 이 목록을 사용합니다.
 
 export const audiences = ['어르신', '장애인', '아동', '청소년']
 
 export const fields = [
   {
-    name: '레크리에이션',
+    name: '레크리에이션', photo: '/photos/field-recreation.webp', focus: '42%',
     text: '박수와 짝꿍 놀이로 어색함을 풀고, 공과 스카프 같은 도구로 함께 움직입니다. 인원과 공간에 맞춰 규칙을 조절합니다.',
     programs: ['실버 레크리에이션', '협동 놀이', '기관 행사 진행'],
   },
   {
-    name: '음악·실버합창',
+    name: '음악·실버합창', photo: '/photos/field-music.webp', focus: '60%',
     text: '귀에 익은 노래를 함께 부르고 리듬 악기로 합주합니다. 발표회를 준비하는 합창반도 상담할 수 있습니다.',
     programs: ['노래 교실', '실버합창', '타악기·컵타 합주'],
   },
   {
-    name: '건강·체조',
+    name: '건강·체조', photo: '/photos/field-exercise.webp', focus: '50%',
     text: '의자에 앉아서 하는 동작부터 밴드와 공을 쓰는 운동까지, 참여자의 움직임에 맞춰 강도를 정합니다.',
     programs: ['의자 체조', '밴드 체조', '바른 자세 교실'],
   },
   {
-    name: '공예·미술',
+    name: '공예·미술', photo: '/photos/field-craft.webp', focus: '40%',
     text: '한지와 물감, 계절 재료로 작품을 완성합니다. 손을 쓰고 색을 고르는 과정이 이야기로 이어집니다.',
     programs: ['인지 미술', '한지 공예', '계절 소품 만들기'],
   },
   {
-    name: '웃음치료·소통',
+    name: '웃음치료·소통', photo: '/photos/field-laughter.webp', focus: '52%',
     text: '웃음 인사와 짝 활동으로 마음을 열고, 서로의 말을 듣고 반응하는 방법을 연습합니다.',
     programs: ['웃음치료 교실', '소통 특강', '세대 공감 대화'],
   },
 ]
 
-// 실제 등록 강사로 교체한 뒤 false로 바꾸면 '예시' 표기가 사라집니다.
+// 실제 등록 강사와 사진으로 교체한 뒤 false로 바꾸면 '예시' 표기가 사라집니다.
 export const sampleProfiles = true
 
 export const instructors = [
   {
-    id: '01', name: '김지영', category: '레크리에이션',
+    id: '01', name: '김지영', photo: '/photos/portrait-1.webp', category: '레크리에이션',
     title: '놀이로 여는 활기찬 하루',
     description: '간단한 박수와 짝꿍 놀이로 어색함을 풀고 팀별 협동 게임을 진행합니다. 앉아서도 참여할 수 있게 동작과 도구를 조절합니다.',
     audience: ['어르신', '장애인'], programs: ['실버 레크리에이션', '도구 활용 협동 놀이', '세대 공감 운동회'],
   },
   {
-    id: '02', name: '이준호', category: '음악·실버합창',
+    id: '02', name: '이준호', photo: '/photos/portrait-2.webp', category: '음악·실버합창',
     title: '추억을 함께 부르는 실버합창',
     description: '익숙한 가요에 얽힌 추억을 나누고 기타 반주에 맞춰 노래합니다. 한 소절씩 따라 부르며 자연스럽게 화음을 만듭니다.',
     audience: ['어르신'], programs: ['실버합창 교실', '통기타 노래 교실', '세대 공감 음악회'],
   },
   {
-    id: '03', name: '박서윤', category: '건강·체조',
+    id: '03', name: '박서윤', photo: '/photos/portrait-3.webp', category: '건강·체조',
     title: '의자에서 시작하는 생활 체조',
     description: '참여자의 움직임에 맞춰 스트레칭 강도를 조절합니다. 의자와 수건으로 일상에서 반복할 수 있는 짧은 동작을 익힙니다.',
     audience: ['어르신', '장애인'], programs: ['의자 체조', '실버 스트레칭', '수건 활용 건강 체조'],
   },
   {
-    id: '04', name: '최유진', category: '공예·미술',
+    id: '04', name: '최유진', photo: '/photos/portrait-4.webp', category: '공예·미술',
     title: '꽃과 색으로 기록하는 계절',
     description: '계절에 맞는 꽃과 잎을 골라 작품에 담습니다. 재료를 만지고 색을 조합하면서 각자의 이야기를 나눕니다.',
     audience: ['어르신', '장애인', '아동'], programs: ['계절 꽃꽂이', '압화 부채 만들기', '식물 수채화'],
   },
   {
-    id: '05', name: '한상우', category: '웃음치료·소통',
+    id: '05', name: '한상우', photo: '/photos/portrait-5.webp', category: '웃음치료·소통',
     title: '웃음으로 잇는 마음과 마음',
     description: '웃음 인사와 몸짓 놀이로 수업을 시작합니다. 상대의 말을 듣고 따뜻하게 반응하는 방법을 짝 활동으로 연습합니다.',
     audience: ['어르신', '청소년'], programs: ['웃음치료 교실', '공감 소통 특강', '세대 간 대화 연습'],
   },
   {
-    id: '06', name: '오미경', category: '음악·실버합창',
+    id: '06', name: '오미경', photo: '/photos/portrait-6.webp', category: '음악·실버합창',
     title: '서로의 소리에 귀 기울이는 합주',
     description: '쉽게 소리를 낼 수 있는 리듬 악기부터 시작합니다. 돌아가며 짧은 리듬을 만들고 모둠별로 한 곡을 완성합니다.',
     audience: ['장애인', '아동', '청소년'], programs: ['핸드벨 합주', '리듬 악기 첫걸음', '어린이 합창'],
   },
   {
-    id: '07', name: '윤도현', category: '레크리에이션',
+    id: '07', name: '윤도현', photo: '/photos/portrait-7.webp', category: '레크리에이션',
     title: '친구와 함께 만드는 팀 놀이',
     description: '함께 규칙을 정하고 역할을 나누는 활동을 진행합니다. 소규모 교실부터 학교 행사까지 공간과 인원에 맞춰 구성합니다.',
     audience: ['아동', '청소년'], programs: ['학교 공동체 놀이', '청소년 팀 빌딩', '미니 운동회'],
   },
   {
-    id: '08', name: '정은주', category: '공예·미술',
+    id: '08', name: '정은주', photo: '/photos/portrait-8.webp', category: '공예·미술',
     title: '손끝에서 피어나는 한지 공예',
     description: '한지를 찢고 겹쳐 붙여 일상에서 쓸 수 있는 소품을 만듭니다. 가위 없이도 참여할 수 있도록 재료를 준비합니다.',
     audience: ['어르신', '아동'], programs: ['한지 공예', '전통 문양 콜라주', '나만의 책갈피 만들기'],
   },
 ]
 
-// 2026년에 진행한 정기클래스. id는 src/art.jsx의 classArt 그림과 연결됩니다.
+// 2026년에 진행한 정기클래스. 사진은 public/photos/class-<id>.webp를 사용합니다.
 export const classes = [
   {
-    id: '3', month: '3월', title: '신나는 건강체조', date: '3월 16일(월) 오후 7시', color: '#F2CE72',
+    id: '3', month: '3월', title: '신나는 건강체조', date: '3월 16일(월) 오후 7시',
     text: '나이가 들수록 근육만큼 중요한 ‘활짝 웃는 마음’. 시니어의 몸과 마음을 어루만지는 체조 시간이었습니다.',
     teacher: '오정화 대표', role: '한국평생교육복지센터',
   },
   {
-    id: '4', month: '4월', title: '바른자세, 평생건강', date: '4월 20일(월) 오후 7시', color: '#F3B98A',
+    id: '4', month: '4월', title: '바른자세, 평생건강', date: '4월 20일(월) 오후 7시',
     text: '거북목과 허리·관절 통증, 오십견, 발바닥 통증까지. 일상에서 몸을 지키는 바른 자세를 배웠습니다.',
     teacher: '이상준 상임이사', role: '(사)몸펴기생활운동협회',
   },
   {
-    id: '5', month: '5월', title: '치매예방 레크리에이션', date: '5월 18일(월) 오후 7시~9시', color: '#DDA822',
+    id: '5', month: '5월', title: '치매예방 레크리에이션', date: '5월 18일(월) 오후 7시~9시',
     text: '함께 웃으며 기억력을 지키는 레크리에이션. 몸과 마음이 젊어지는 활기찬 활동을 나눴습니다.',
     teacher: '이순자 대표', role: '대한백세웃음체조연구소',
   },
   {
-    id: '6', month: '6월', title: '시니어운동 지도자 실무특강', date: '6월 15일(월) 오후 7시', color: '#F6E6C6',
+    id: '6', month: '6월', title: '시니어운동 지도자 실무특강', date: '6월 15일(월) 오후 7시',
     text: '어르신 맞춤형 수업 노하우와 체어댄스·밴드체조·레크리에이션 실습. 현장에 바로 쓰는 프로그램 구성을 다뤘습니다.',
     teacher: '이희숙 이사', role: '서울 코리아노블라인댄스협회 성북지부장',
   },
-  { id: '7', month: '7–8월', title: '여름 휴강', color: '#F3B98A', text: '무더운 여름, 재충전의 시간을 가졌습니다.', rest: true },
+  { id: '7', month: '7–8월', title: '여름 휴강', text: '무더운 여름, 재충전의 시간을 가졌습니다.', rest: true },
   {
-    id: '9', month: '9월', title: '어르신을 위한 실버인지미술', date: '9월 21일(월) 오후 7시', color: '#DDE6DF',
+    id: '9', month: '9월', title: '어르신을 위한 실버인지미술', date: '9월 21일(월) 오후 7시',
     text: '오감을 자극하는 미술 활동으로 기억력과 소근육을 쓰고, 협동 작품을 만들며 교류했습니다.',
     teacher: '윤숙진 강사', role: '실버인지미술',
   },
   {
-    id: '10', month: '10월', title: '시니어 레크리에이션 스킬', date: '10월 19일(월) 오후 7시', color: '#DDA822',
+    id: '10', month: '10월', title: '시니어 레크리에이션 스킬', date: '10월 19일(월) 오후 7시',
     text: '누구나 쉽게 따라 하고 현장에서 바로 활용하는 소통과 즐거움의 기술. 분위기를 바꾸는 진행법을 익혔습니다.',
     teacher: '위수복 강사', role: '피움스토리 시니어 강사',
   },
   {
-    id: '11', month: '11월', title: '힐링 뮤직테라피', date: '11월 16일(월) 오후 7시', color: '#DB7526',
+    id: '11', month: '11월', title: '힐링 뮤직테라피', date: '11월 16일(월) 오후 7시',
     text: '타악기와 컵타 연주로 리듬을 나누며 스트레스를 풀고, 음악으로 소통하는 시간을 가졌습니다.',
     teacher: '최상은 이사', role: '충북여가문화협회 · 여가문화연구소 수석강사',
   },

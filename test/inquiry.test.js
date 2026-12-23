@@ -56,6 +56,23 @@ test('topic and audience accept only published choices, and sharing needs a chos
   assert.match(text(undefined), /희망 강사에게 정보 전달: 동의하지 않음/)
 })
 
+test('membership questions need no organization and never carry matching choices', () => {
+  const member = { kind: 'member', manager: '홍길동', phone: '043-000-0000', message: '회원 등록 문의', consent: 'yes', website: '' }
+  assert.equal(validate(member), null)
+  const fields = validate({ ...member, organization: '', instructor: '01', share: 'yes' })
+  assert.deepEqual(fields, { kind: 'member', organization: '', manager: '홍길동', phone: '043-000-0000', message: '회원 등록 문의' })
+  const mail = composeMessage(fields, mailConfig(env))
+  assert.match(mail.subject, /정기클래스 회원 등록/)
+  assert.match(mail.text, /이름: 홍길동\n연락처: 043-000-0000\n소속: 미기재/)
+  assert.doesNotMatch(mail.text, /희망 강사/)
+  assert.match(composeMessage(validate({ ...member, organization: ' 복지관 ' }), mailConfig(env)).text, /소속: 복지관/)
+  for (const change of [{ manager: ' ' }, { consent: 'no' }, { kind: 'other' }, { kind: ['member'] }, { organization: '가\n나' }]) {
+    assert.equal(validate({ ...member, organization: '', ...change }), null)
+  }
+  assert.equal(validate({ ...data, organization: '' }), null)
+  assert.match(composeMessage(validate(data), mailConfig(env)).subject, /강사 매칭/)
+})
+
 test('the server defaults to encrypted SMTP and requires credentials', () => {
   assert.equal(mailConfig({}), null)
   assert.equal(mailConfig({ ...env, SMTP_PASSWORD: '' }), null)

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CheckCircle2, ChevronDown, LoaderCircle, LockKeyhole, X } from 'lucide-react'
 import { audiences, fields, instructors, sampleProfiles } from './catalog'
-import { Portrait } from './art'
 
 const errors = {
   400: '입력한 내용을 다시 확인해 주세요. 연락처는 지역번호를 포함한 숫자로 적어 주세요.',
@@ -12,12 +11,13 @@ const errors = {
 
 const Select = ({ children, ...props }) => <span className="select"><select {...props}>{children}</select><ChevronDown size={18} aria-hidden="true" /></span>
 
-export default function Contact({ person, setPerson, request }) {
+export default function Contact({ kind, setKind, person, setPerson, request }) {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [ready, setReady] = useState(null)
   const done = useRef(null)
-  const chosen = instructors.find(p => p.id === person)
+  const member = kind === 'member'
+  const chosen = member ? undefined : instructors.find(p => p.id === person)
 
   useEffect(() => {
     fetch('/api/inquiry').then(r => r.json()).then(r => setReady(r.ready === true)).catch(() => setReady(false))
@@ -52,10 +52,11 @@ export default function Contact({ person, setPerson, request }) {
     <div className="wrap contact-grid">
       <div className="contact-intro">
         <h2>문의하기</h2>
-        <p>원하는 수업을 알려주세요. 협회 담당자 또는 해당 강사가 확인 후 직접 연락드립니다.</p>
-        <p className="secure"><LockKeyhole size={18} aria-hidden="true" />문의 내용은 사이트에 공개되지 않으며, 강사에게는 동의하신 경우에만 전달합니다.</p>
+        <p>{member ? '2027년 정기클래스 일정과 회원비, 등록 방법을 안내해 드립니다. 협회 담당자가 확인 후 직접 연락드립니다.'
+          : '원하는 수업을 알려주세요. 협회 담당자 또는 해당 강사가 확인 후 직접 연락드립니다.'}</p>
+        <p className="secure"><LockKeyhole size={18} aria-hidden="true" />{member ? '문의 내용은 협회 담당자만 확인하며 사이트에 공개되지 않습니다.' : '문의 내용은 사이트에 공개되지 않으며, 강사에게는 동의하신 경우에만 전달합니다.'}</p>
         {chosen && <div className="chosen">
-          <span><Portrait id={chosen.id} name={chosen.name} /></span>
+          <span><img src={chosen.photo} alt="" /></span>
           <div><small>선택한 강사</small><strong>{chosen.name} 강사</strong>{chosen.category}</div>
           <button type="button" className="icon-button" aria-label="강사 선택 취소" onClick={() => setPerson('')}><X size={20} /></button>
         </div>}
@@ -69,15 +70,21 @@ export default function Contact({ person, setPerson, request }) {
         </div>
         : <form className="form" onSubmit={submit}>
           <fieldset disabled={status === 'sending'}>
-            <legend className="sr-only">강사 매칭 문의 양식</legend>
-            <label>기관명 <em>필수</em>
-              <input id="inquiry-organization" name="organization" required maxLength={80} autoComplete="organization" placeholder="기관 또는 사업자명" pattern=".*\S.*" /></label>
-            <label>담당자명 <em>필수</em>
+            <legend className="sr-only">문의 양식</legend>
+            <div className="kinds wide" role="radiogroup" aria-label="문의 유형">
+              {[['matching', '강사 매칭'], ['member', '정기클래스 회원']].map(([value, name]) => <label key={value}>
+                <input id={'inquiry-kind-' + value} type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} /><span>{name}</span></label>)}
+            </div>
+            {!member && <label>기관명 <em>필수</em>
+              <input id="inquiry-organization" name="organization" required maxLength={80} autoComplete="organization" placeholder="기관 또는 사업자명" pattern=".*\S.*" /></label>}
+            <label>{member ? '이름' : '담당자명'} <em>필수</em>
               <input id="inquiry-manager" name="manager" required maxLength={40} autoComplete="name" placeholder="성함" pattern=".*\S.*" /></label>
             <label>연락처 <em>필수</em>
               <input id="inquiry-phone" name="phone" type="tel" required maxLength={16} autoComplete="tel" placeholder="연락받을 전화번호"
                 pattern="0[0-9]{1,2}[\- ]?[0-9]{3,4}[\- ]?[0-9]{4}" title="지역번호를 포함한 전화번호를 입력해 주세요" /></label>
-            <label>희망 강사
+            {member && <label className="wide">소속
+              <input id="inquiry-group" name="organization" maxLength={80} autoComplete="organization" placeholder="강사로 활동 중이거나 소속 기관이 있으면 적어 주세요" /></label>}
+            {!member && <><label>희망 강사
               <Select id="inquiry-instructor" name="instructor" value={person} onChange={e => setPerson(e.target.value)}>
                 <option value="">협회 추천</option>
                 {instructors.map(p => <option key={p.id} value={p.id}>{p.name} · {p.category}{sampleProfiles ? ' (예시)' : ''}</option>)}
@@ -85,15 +92,16 @@ export default function Contact({ person, setPerson, request }) {
             <label>희망 분야
               <Select id="inquiry-topic" name="topic" key={'topic' + person} defaultValue={chosen?.category || ''}><option value="">아직 정하지 않음</option>{fields.map(f => <option key={f.name}>{f.name}</option>)}</Select></label>
             <label>참여 대상
-              <Select id="inquiry-audience" name="audience" defaultValue=""><option value="">선택</option>{audiences.map(a => <option key={a}>{a}</option>)}</Select></label>
+              <Select id="inquiry-audience" name="audience" defaultValue=""><option value="">선택</option>{audiences.map(a => <option key={a}>{a}</option>)}</Select></label></>}
             <label className="wide">문의 내용 <em>필수</em>
-              <textarea id="inquiry-message" name="message" required rows={5} maxLength={1500} placeholder="참여 인원, 지역, 희망 일정과 원하는 수업을 적어 주세요." />
-              <span className="hint">참여자의 실명이나 건강정보 같은 민감한 내용은 적지 마세요.</span></label>
+              <textarea id="inquiry-message" name="message" required rows={5} maxLength={1500} placeholder={member ? '관심 있는 수업이나 궁금한 점을 적어 주세요.' : '참여 인원, 지역, 희망 일정과 원하는 수업을 적어 주세요.'} />
+              <span className="hint">{member ? '건강정보 같은' : '참여자의 실명이나 건강정보 같은'} 민감한 내용은 적지 마세요.</span></label>
             <input name="website" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <div className="consents wide">
               <label className="check"><input id="inquiry-consent" type="checkbox" name="consent" value="yes" required /><span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span></label>
               <details><summary>수집·이용 내용 보기</summary>
-                <p>수집 항목은 기관명, 담당자명, 연락처, 문의 내용, 선택한 희망 강사·분야·대상입니다. 상담과 회신, 강사 매칭에만 쓰고 접수일부터 최대 90일 이내에 파기합니다. 동의하지 않을 수 있으나 온라인 문의는 어렵습니다. 자세한 내용은 <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에서 확인하세요.</p></details>
+                <p>{member ? '수집 항목은 이름, 연락처, 문의 내용과 직접 적은 소속입니다. 정기클래스 회원 등록 상담과 회신에만 쓰고'
+                  : '수집 항목은 기관명, 담당자명, 연락처, 문의 내용, 선택한 희망 강사·분야·대상입니다. 상담과 회신, 강사 매칭에만 쓰고'} 접수일부터 최대 90일 이내에 파기합니다. 동의하지 않을 수 있으나 온라인 문의는 어렵습니다. 자세한 내용은 <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에서 확인하세요.</p></details>
               {chosen && <label className="check"><input id="inquiry-share" type="checkbox" name="share" value="yes" /><span><b>[선택]</b> {chosen.name} 강사가 직접 연락할 수 있도록 기관명, 담당자명, 연락처, 문의 내용을 강사에게 전달하는 데 동의합니다. 강사는 상담이 끝나면 정보를 파기하며, 동의하지 않으면 협회 담당자가 연락드립니다.</span></label>}
             </div>
             {ready === false && <p className="alert wide" role="status">지금은 온라인 접수를 준비하고 있어 문의를 보낼 수 없습니다.</p>}

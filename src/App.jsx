@@ -15,7 +15,9 @@ import { Brand } from './ui'
 export default function App() {
   const [field, setField] = useState('')
   const [person, setPerson] = useState('')
+  const [kind, setKind] = useState('matching')
   const [request, setRequest] = useState(0)
+  const ask = (kind, id = '') => { setKind(kind); setPerson(id); setRequest(n => n + 1) }
 
   // 정기클래스 구간의 높이가 정해진 뒤에 주소의 위치(#contact 등)로 맞춥니다.
   useEffect(() => {
@@ -30,12 +32,12 @@ export default function App() {
     <Header />
     <main>
       <div className="curtain"><Hero browse={setField} /><About /></div>
-      <Classes />
+      <Classes join={() => ask('member')} />
       <Fields browse={setField} />
-      <Directory field={field} setField={setField} choose={id => { setPerson(id); setRequest(n => n + 1) }} />
+      <Directory field={field} setField={setField} choose={id => ask('matching', id)} />
       <Steps />
       <Faq />
-      <Contact person={person} setPerson={setPerson} request={request} />
+      <Contact kind={kind} setKind={setKind} person={person} setPerson={setPerson} request={request} />
     </main>
     <footer>
       <div className="wrap">

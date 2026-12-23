@@ -1,14 +1,13 @@
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { fields } from './catalog'
-import { Scene, sceneColor } from './art'
 import { useStill } from './ui'
 
 function Arch({ field, index, scrollY, browse }) {
   const y = useTransform(scrollY, [0, 900], [0, -40 - index * 46])
   return <motion.li style={{ y, '--i': index }}>
     <a href="#instructors" onClick={() => browse(field.name)} aria-label={`${field.name} 강사 보기`}>
-      <span className="arch" style={{ background: sceneColor[field.name] }}><Scene field={field.name} /></span>
+      <span className="arch"><img src={field.photo} alt="" style={{ objectPosition: `${field.focus} 0` }} /></span>
       <span className="plinth"><b>{field.name}<ArrowUpRight size={20} aria-hidden="true" /></b><small>{field.programs.map(p => <span key={p}>{p}</span>)}</small></span>
     </a>
   </motion.li>

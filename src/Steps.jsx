@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ClipboardPenLine, PhoneCall, UserRoundSearch } from 'lucide-react'
-import { C } from './art'
+import { C } from './colors'
 import { Reveal } from './ui'
 
 const steps = [

@@ -2,14 +2,19 @@ import { audiences, fields as topics, instructors, sampleProfiles } from '../src
 
 export function validate(data) {
   if (!data || data.website || data.consent !== 'yes') return null
-  const result = {}
+  // Membership questions come from individuals, so an affiliation is optional there.
+  const kind = data.kind ?? 'matching'
+  if (kind !== 'matching' && kind !== 'member') return null
+  const result = { kind }
   for (const [key, limit] of Object.entries({ organization: 80, manager: 40, phone: 16, message: 1500 })) {
     const value = data[key]
-    if (typeof value !== 'string' || !value.trim() || value.length > limit || value.includes('\0')) return null
+    if (typeof value !== 'string' || value.length > limit || value.includes('\0')) return null
+    if (!value.trim() && !(kind === 'member' && key === 'organization')) return null
     if (key !== 'message' && /[\r\n]/.test(value)) return null
     result[key] = value.trim()
   }
   if (!/^0\d{1,2}[ -]?\d{3,4}[ -]?\d{4}$/.test(result.phone)) return null
+  if (kind === 'member') return result
   const profile = instructors.find(p => p.id === data.instructor)
   if (!profile && data.instructor !== '') return null
   result.instructor = profile
@@ -51,16 +56,21 @@ export function mailConfig(env) {
 }
 
 export function composeMessage(fields, config) {
-  const { organization, manager, phone, instructor, topic, audience, share, message } = fields
+  const { kind, organization, manager, phone, instructor, topic, audience, share, message } = fields
+  const member = kind === 'member'
   return {
     from: { name: '충북여가문화협회', address: config.from },
     to: config.to,
     ...(config.cc && { cc: config.cc }),
-    subject: '[충북여가문화협회] 새로운 강사 매칭 문의',
+    subject: member ? '[충북여가문화협회] 정기클래스 회원 등록 문의' : '[충북여가문화협회] 새로운 강사 매칭 문의',
     text: [
-      '기관명: ' + organization, '담당자: ' + manager, '연락처: ' + phone,
-      '희망 강사: ' + instructor, '희망 분야: ' + topic, '참여 대상: ' + audience,
-      '개인정보 수집·이용: 동의', '희망 강사에게 정보 전달: ' + (share ? '동의' : '동의하지 않음'),
+      ...(member
+        ? ['이름: ' + manager, '연락처: ' + phone, '소속: ' + (organization || '미기재'), '개인정보 수집·이용: 동의']
+        : [
+          '기관명: ' + organization, '담당자: ' + manager, '연락처: ' + phone,
+          '희망 강사: ' + instructor, '희망 분야: ' + topic, '참여 대상: ' + audience,
+          '개인정보 수집·이용: 동의', '희망 강사에게 정보 전달: ' + (share ? '동의' : '동의하지 않음'),
+        ]),
       '접수 시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
       '', '문의 내용', message,
     ].join('\n'),
