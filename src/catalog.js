@@ -89,7 +89,7 @@ export const instructors = [
     audience: ['어르신', '아동'], programs: ['장구 공연', '전통 소리 첫걸음', '장구 알아가기'],
   },
   {
-    id: '10', name: '박송이', photo: '/photos/portrait-8.webp', category: '레크리에이션',
+    id: '10', name: '박송이', photo: '/photos/portrait-8.png', category: '레크리에이션',
     title: '어르신들의 신명나는 춤사위',
     description: '손가락 부터 발끝 그리고 어깨까지 흥겨운 시간을 선사합니다.',
     audience: ['어르신', '장애인'], programs: ['웃음치료 교실', '공감 소통', '미니 운동회'],
