@@ -59,7 +59,7 @@ export const instructors = [
     audience: ['어르신', '장애인', '아동'], programs: ['계절 꽃꽂이', '압화 부채 만들기', '식물 수채화'],
   },
   {
-    id: '05', name: '박형숙', photo: '/photos/parkhs.png', category: '웃음치료·소통',
+    id: '05', name: '박형숙', photo: '/photos/portrait-5.png', category: '웃음치료·소통',
     title: '웃음으로 잇는 마음과 마음',
     description: '웃음 인사와 몸짓 놀이로 수업을 시작합니다. 상대의 말을 듣고 따뜻하게 반응하는 방법을 짝 활동으로 연습합니다.',
     audience: ['어르신', '청소년'], programs: ['웃음치료 교실', '공감 소통 특강', '세대 간 대화 연습'],
