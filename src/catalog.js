@@ -41,7 +41,7 @@ export const instructors = [
     audience: ['어르신', '장애인'], programs: ['실버 레크리에이션', '도구 활용 협동 놀이', '세대 공감 운동회'],
   },
   {
-    id: '02', name: '박영숙', photo: '/photos/portrait-2.webp', category: '음악·실버합창',
+    id: '02', name: '박영숙', photo: '/photos/portrait-2.png', category: '음악·실버합창',
     title: '추억을 함께 부르는 실버합창',
     description: '익숙한 가요에 얽힌 추억을 나누고 기타 반주에 맞춰 노래합니다. 한 소절씩 따라 부르며 자연스럽게 화음을 만듭니다.',
     audience: ['어르신'], programs: ['실버합창 교실', '통기타 노래 교실', '세대 공감 음악회'],
