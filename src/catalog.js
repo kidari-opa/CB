@@ -31,7 +31,7 @@ export const fields = [
   {
     name: '디지털 문해력', photo: '/photos/field-recreation.webp', focus: '42%',
     text: '디지털의 속성과 구조를 파악하고 디지털 문법을 이해·사용하는 능력으로, 현대 사회의 필수 교양으로 제안됩니다.',
-    programs: ['IT와 친해지기', 'AI란?', '키오스크와 친해지기'],
+    programs: ['IT(Information Technology)와 친해지기', 'AI(Artificial Intelligence)란?', '키오스크(Kiosk)와 친해지기'],
   },
 ]
 
