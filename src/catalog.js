@@ -53,7 +53,7 @@ export const instructors = [
     audience: ['어르신', '장애인'], programs: ['의자 체조', '실버 스트레칭', '수건 활용 건강 체조'],
   },
   {
-    id: '04', name: '유명순', photo: '/photos/portrait-4.webp', category: '공예·미술',
+    id: '04', name: '유명순', photo: '/photos/portrait-4.png', category: '공예·미술',
     title: '꽃과 색으로 기록하는 계절',
     description: '계절에 맞는 꽃과 잎을 골라 작품에 담습니다. 재료를 만지고 색을 조합하면서 각자의 이야기를 나눕니다.',
     audience: ['어르신', '장애인', '아동'], programs: ['계절 꽃꽂이', '압화 부채 만들기', '식물 수채화'],
