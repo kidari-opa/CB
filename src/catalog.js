@@ -59,13 +59,13 @@ export const instructors = [
     audience: ['어르신', '장애인', '아동'], programs: ['계절 꽃꽂이', '압화 부채 만들기', '식물 수채화'],
   },
   {
-    id: '05', name: '박형숙', photo: '/photos/portrait-5.webp', category: '웃음치료·소통',
+    id: '05', name: '박형숙', photo: '/photos/parkhs.png', category: '웃음치료·소통',
     title: '웃음으로 잇는 마음과 마음',
     description: '웃음 인사와 몸짓 놀이로 수업을 시작합니다. 상대의 말을 듣고 따뜻하게 반응하는 방법을 짝 활동으로 연습합니다.',
     audience: ['어르신', '청소년'], programs: ['웃음치료 교실', '공감 소통 특강', '세대 간 대화 연습'],
   },
   {
-    id: '06', name: '이상선', photo: '/photos/portrait-6.webp', category: '음악·실버합창',
+    id: '06', name: '최상은', photo: '/photos/choise.png', category: '음악·실버합창',
     title: '서로의 소리에 귀 기울이는 합주',
     description: '쉽게 소리를 낼 수 있는 리듬 악기부터 시작합니다. 돌아가며 짧은 리듬을 만들고 모둠별로 한 곡을 완성합니다.',
     audience: ['장애인', '아동', '청소년'], programs: ['핸드벨 합주', '리듬 악기 첫걸음', '어린이 합창'],
