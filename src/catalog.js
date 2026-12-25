@@ -77,7 +77,7 @@ export const instructors = [
     audience: ['아동', '청소년'], programs: ['학교 공동체 놀이', '청소년 팀 빌딩', '미니 운동회'],
   },
   {
-    id: '08', name: '백혜원', photo: '/photos/portrait-8.webp', category: '공예·미술',
+    id: '08', name: '백혜원', photo: '/photos/portrait-9.png', category: '공예·미술',
     title: '손끝에서 피어나는 한지 공예',
     description: '한지를 찢고 겹쳐 붙여 일상에서 쓸 수 있는 소품을 만듭니다. 가위 없이도 참여할 수 있도록 재료를 준비합니다.',
     audience: ['어르신', '아동'], programs: ['한지 공예', '전통 문양 콜라주', '나만의 책갈피 만들기'],
