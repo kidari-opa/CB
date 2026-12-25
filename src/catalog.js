@@ -1,6 +1,6 @@
 // 사이트에 표시되는 강사, 분야, 정기클래스 내용입니다. focus는 좁은 칸에서 사진을 자를 때 가운데에 둘 가로 위치입니다. 서버의 문의 검증에서도 이 목록을 사용합니다.
 
-export const audiences = ['어르신', '장애인', '아동', '청소년']
+export const audiences = ['어르신', '장애인', '아동', '청소년', '디지털 문해']
 
 export const fields = [
   {
@@ -28,6 +28,11 @@ export const fields = [
     text: '웃음 인사와 짝 활동으로 마음을 열고, 서로의 말을 듣고 반응하는 방법을 연습합니다.',
     programs: ['웃음치료 교실', '소통 특강', '세대 공감 대화'],
   },
+  {
+    name: '디지털 문해력', photo: '/photos/field-recreation.webp', focus: '42%',
+    text: '디지털의 속성과 구조를 파악하고 디지털 문법을 이해·사용하는 능력으로, 현대 사회의 필수 교양으로 제안됩니다.',
+    programs: ['IT와 친해지기', 'AI란?', '키오스크와 친해지기'],
+  },
 ]
 
 // 실제 등록 강사와 사진으로 교체한 뒤 false로 바꾸면 '예시' 표기가 사라집니다.
@@ -35,10 +40,10 @@ export const sampleProfiles = true
 
 export const instructors = [
   {
-    id: '01', name: '오성운', photo: '/photos/portrait-1.webp', category: '레크리에이션',
+    id: '01', name: '오성운', photo: '/photos/portrait-1.webp', category: '디지털 문해력',
     title: '놀이로 여는 활기찬 하루',
-    description: '간단한 박수와 짝꿍 놀이로 어색함을 풀고 팀별 협동 게임을 진행합니다. 앉아서도 참여할 수 있게 동작과 도구를 조절합니다.',
-    audience: ['어르신', '장애인'], programs: ['실버 레크리에이션', '도구 활용 협동 놀이', '세대 공감 운동회'],
+    description: '미디어를 통해 얻는 정보를 비판적으로 이해하고, 미디어를 활용하여 분별 있게 소통하는 역량을 기릅니다.',
+    audience: ['어르신'], programs: ['AI 프로그램 사용하기', '키오스크와 친해지기', 'AI를 이용한 게임 활'],
   },
   {
     id: '02', name: '박영숙', photo: '/photos/portrait-2.png', category: '음악·실버합창',
