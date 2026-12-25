@@ -83,7 +83,7 @@ export const instructors = [
     audience: ['어르신', '아동'], programs: ['한지 공예', '전통 문양 콜라주', '나만의 책갈피 만들기'],
   },
   {
-    id: '09', name: '최영희', photo: '/photos/portrait-8.webp', category: '공예·미술',
+    id: '09', name: '최영희', photo: '/photos/portrait-7.png', category: '공예·미술',
     title: '신명나는 우리가락 장구 공연',
     description: '우리 전통 가락의 구수한 멋과 향연을 풍요로운 장구소리로 들려 드립니다.',
     audience: ['어르신', '아동'], programs: ['장구 공연', '전통 소리 첫걸음', '장구 알아가기'],
