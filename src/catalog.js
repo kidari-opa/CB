@@ -47,7 +47,7 @@ export const instructors = [
     audience: ['어르신'], programs: ['실버합창 교실', '통기타 노래 교실', '세대 공감 음악회'],
   },
   {
-    id: '03', name: '한애선', photo: '/photos/portrait-3.webp', category: '건강·체조',
+    id: '03', name: '한애선', photo: '/photos/portrait-3.png', category: '건강·체조',
     title: '의자에서 시작하는 생활 체조',
     description: '참여자의 움직임에 맞춰 스트레칭 강도를 조절합니다. 의자와 수건으로 일상에서 반복할 수 있는 짧은 동작을 익힙니다.',
     audience: ['어르신', '장애인'], programs: ['의자 체조', '실버 스트레칭', '수건 활용 건강 체조'],
