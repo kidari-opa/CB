@@ -388,12 +388,12 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 .admin-form legend { margin-bottom: 7px; color: var(--body); font-weight: 650; }
 .admin-form legend small { color: #9a8d83; font-weight: 450; }
 .admin-audience > div, .admin-programs > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-audience label, .admin-programs label { display: block; cursor: pointer; }
-.admin-audience input, .admin-programs input { position: absolute; opacity: 0; }
+.admin-audience > div > label, .admin-programs > div > label { display: block; cursor: pointer; }
+.admin-audience > div > label input, .admin-programs > div > label input { position: absolute; opacity: 0; }
 .admin-audience span, .admin-programs span { display: inline-flex; align-items: center; gap: 5px; min-height: 43px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 99px; color: var(--body); font-size: 15px; font-weight: 550; }
 .admin-audience span svg, .admin-programs span svg { display: none; }
-.admin-audience input:checked + span, .admin-programs input:checked + span { border-color: var(--ink); background: var(--ink); color: #fff; }
-.admin-audience input:checked + span svg, .admin-programs input:checked + span svg { display: block; }
+.admin-audience > div > label input:checked + span, .admin-programs > div > label input:checked + span { border-color: var(--ink); background: var(--ink); color: #fff; }
+.admin-audience > div > label input:checked + span svg, .admin-programs > div > label input:checked + span svg { display: block; }
 .admin-five { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
 .admin-five legend { grid-column: 1 / -1; }
 @media (max-width: 700px) { .admin-five { grid-template-columns: minmax(0, 1fr); } }
