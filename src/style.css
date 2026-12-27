@@ -99,6 +99,7 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 @media (min-width: 861px) and (min-height: 700px) { .arcade li:nth-child(n + 4) .plinth small { display: block; } }
 @media (min-width: 861px) and (min-height: 860px) { .arcade li:nth-child(3) .plinth small { display: block; } }
 .arcade a:hover .plinth svg { transform: translate(3px, -3px); }
+.plinth small { display: block; }
 
 /* 협회 소개 */
 .about { position: relative; z-index: 1; padding: clamp(112px, 10vw, 150px) 0 clamp(80px, 9vw, 130px); border-radius: 44px 44px 0 0; background: #fff; box-shadow: 0 -20px 60px rgb(42 26 16 / 12%); }
