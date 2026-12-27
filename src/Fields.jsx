@@ -1,20 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
-import { fields } from './catalog'
+import { fields, mergeFields } from './catalog'
 import { Reveal } from './ui'
 
 export default function Fields({ browse }) {
   const [active, setActive] = useState(0)
-  const field = fields[active]
+  const [people, setPeople] = useState([])
+  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : []).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
+  const allFields = mergeFields(people)
+  const field = allFields[active] || allFields[0]
   return <section id="fields" className="fields wrap">
     <Reveal className="section-head">
       <h2>매칭 분야</h2>
-      <p>어르신, 장애인, 아동, 청소년에 맞춘 다섯 분야의 수업을 연결합니다.</p>
+      <p>어르신, 장애인, 아동, 청소년과 기관에 맞춘 분야별 수업을 연결합니다.</p>
     </Reveal>
     <div className="fields-grid">
       <ul>
-        {fields.map((f, i) => <li key={f.name} className={i === active ? 'open' : undefined}>
+        {allFields.map((f, i) => <li key={f.name} className={i === active ? 'open' : undefined}>
           <h3><button type="button" aria-expanded={i === active} aria-controls={'field-' + i} onClick={() => setActive(i)}>{f.name}<Plus size={26} aria-hidden="true" /></button></h3>
           <div className="fold" id={'field-' + i} inert={i !== active}><div>
             <span className="arch inline-arch"><img src={f.photo} alt="" loading="lazy" /></span>

@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { fields } from './catalog'
+import { fields, mergeFields } from './catalog'
 import { useStill } from './ui'
 
 function Arch({ field, index, scrollY, browse }) {
@@ -15,6 +16,9 @@ function Arch({ field, index, scrollY, browse }) {
 
 export default function Hero({ browse }) {
   const still = useStill()
+  const [people, setPeople] = useState([])
+  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : []).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
+  const allFields = mergeFields(people)
   const { scrollY } = useScroll()
   const scale = useTransform(scrollY, [0, 900], [1, .88])
   const copyY = useTransform(scrollY, [0, 600], [0, -70])
@@ -34,7 +38,7 @@ export default function Hero({ browse }) {
         </div>
       </motion.div>
       <ul className="arcade" aria-label="매칭 분야">
-        {fields.map((field, i) => <Arch key={field.name} field={field} index={i} scrollY={scrollY} browse={browse} />)}
+        {allFields.map((field, i) => <Arch key={field.name} field={field} index={i} scrollY={scrollY} browse={browse} />)}
       </ul>
     </motion.div>
   </section>

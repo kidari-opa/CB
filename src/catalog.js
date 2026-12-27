@@ -35,6 +35,14 @@ export const fields = [
   },
 ]
 
+export function mergeFields(people = []) {
+  const known = new Set(fields.map(field => field.name))
+  const custom = [...new Set(people.flatMap(person => person.categories?.length ? person.categories : person.category ? [person.category] : []))]
+    .filter(name => !known.has(name))
+    .map(name => ({ name, photo: '/photos/field-recreation.webp', focus: '50%', text: `${name}에 맞는 전문 강사를 연결합니다.`, programs: [] }))
+  return [...fields, ...custom]
+}
+
 // 실제 등록 강사와 사진으로 교체한 뒤 false로 바꾸면 '예시' 표기가 사라집니다.
 export const sampleProfiles = true
 
