@@ -7,7 +7,7 @@ import { Reveal } from './ui'
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-const months = [...classes.map(c => [c.id, c.month]), ['next', '2027년']]
+const months = [...defaultClassContent.historyItems.map(c => [c.id, c.month]), ['next', '2027년']]
 
 function Recruit({ join, content }) {
   const titleLines = content.recruitTitle.split('\n')
@@ -34,7 +34,7 @@ export default function Classes({ join }) {
   const [current, setCurrent] = useState(0)
   const [content, setContent] = useState(defaultClassContent)
 
-  useEffect(() => { fetch('/api/class-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.recruitTitle) setContent({ ...defaultClassContent, ...value }) }).catch(() => {}) }, [])
+  useEffect(() => { fetch('/api/class-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.recruitTitle) setContent({ ...defaultClassContent, ...value, historyItems: value.historyItems?.length ? value.historyItems : defaultClassContent.historyItems }) }).catch(() => {}) }, [])
 
   useIsoLayoutEffect(() => {
     const wide = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
@@ -81,15 +81,15 @@ export default function Classes({ join }) {
         <div className="rail" tabIndex={travel ? undefined : 0} role="group" aria-label="2026년 정기클래스 목록"
           onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / (el.scrollWidth - el.clientWidth)) }}>
           <motion.ol ref={track} style={{ x }}>
-            {classes.map(c => <li key={c.id} className={c.rest ? 'class-card rest' : 'class-card'}>
-              <img src={`/photos/class-${c.id}.webp`} alt="" loading="lazy" />
+            {content.historyItems.map(c => <li key={c.id} className={c.rest ? 'class-card rest' : 'class-card'}>
+              <img src={`/photos/class-${c.id}.webp`} alt="" loading="lazy" onError={event => { event.currentTarget.src = '/photos/class-3.webp' }} />
               <div className="class-text">
                 <strong>{c.month}</strong>
                 <h4>{c.title}</h4>
                 <p>{c.text.replaceAll('·', '\u2060·')}</p>
-                {!c.rest && <ul>
-                  <li><CalendarDays size={18} aria-hidden="true" />{c.date}</li>
-                  <li><UserRound size={18} aria-hidden="true" /><span>{c.teacher} <small>{c.role}</small></span></li>
+                {(c.date || c.teacher || c.role) && <ul>
+                  {c.date && <li><CalendarDays size={18} aria-hidden="true" />{c.date}</li>}
+                  {(c.teacher || c.role) && <li><UserRound size={18} aria-hidden="true" /><span>{c.teacher} <small>{c.role}</small></span></li>}
                 </ul>}
               </div>
             </li>)}
