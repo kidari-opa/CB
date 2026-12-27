@@ -32,7 +32,8 @@ export default function Classes({ join }) {
   const [travel, setTravel] = useState(0)
   const [current, setCurrent] = useState(0)
   const [content, setContent] = useState(defaultClassContent)
-  const months = [...content.historyItems.map(c => [c.id, c.month]), ['next', '2027년']]
+  const visibleItems = content.historyItems.filter(c => c.visible !== false)
+  const months = [...visibleItems.map(c => [c.id, c.month]), ['next', '2027년']]
 
   useEffect(() => { fetch('/api/class-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.recruitTitle) setContent({ ...defaultClassContent, ...value, historyItems: Array.isArray(value.historyItems) ? value.historyItems : defaultClassContent.historyItems }) }).catch(() => {}) }, [])
 
@@ -81,7 +82,7 @@ export default function Classes({ join }) {
         <div className="rail" tabIndex={travel ? undefined : 0} role="group" aria-label="2026년 정기클래스 목록"
           onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / (el.scrollWidth - el.clientWidth)) }}>
           <motion.ol ref={track} style={{ x }}>
-            {content.historyItems.map(c => <li key={c.id} className={c.rest ? 'class-card rest' : 'class-card'}>
+            {visibleItems.map(c => <li key={c.id} className={c.rest ? 'class-card rest' : 'class-card'}>
               <img src={c.photo || `/photos/class-${c.id}.webp`} alt="" loading="lazy" onError={event => { event.currentTarget.src = '/photos/class-3.webp' }} />
               <div className="class-text">
                 <strong>{c.month}</strong>
