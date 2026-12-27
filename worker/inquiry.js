@@ -1,4 +1,4 @@
-import { composeMessage, mailConfig, validate } from '../server/inquiry.js'
+import { composeMessage, instructorEmailsFromProfiles, mailConfig, validate } from '../server/inquiry.js'
 
 const headers = { 'Cache-Control': 'no-store' }
 const empty = status => new Response(null, { status, headers })
@@ -45,7 +45,8 @@ export async function handleInquiry(request, env, deliver) {
   }
   if (!fields) return empty(400)
   try {
-    await deliver(composeMessage(fields, config), config.options)
+    const profiles = env.INSTRUCTORS_KV ? JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || '[]') : []
+    await deliver(composeMessage(fields, { ...config, instructorEmails: { ...config.instructorEmails, ...instructorEmailsFromProfiles(profiles) } }), config.options)
     return Response.json({ ok: true }, { headers })
   } catch {
     return empty(502)

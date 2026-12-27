@@ -5,6 +5,7 @@ import { instructors as fallback } from '../src/catalog.js'
 
 const file = resolve('data/instructors.json')
 const cookie = 'cb_admin'
+const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
 const enc = value => Buffer.from(value).toString('base64url')
 const dec = value => Buffer.from(value, 'base64url').toString()
 const secret = env => env.ADMIN_SESSION_SECRET || ''
@@ -32,24 +33,28 @@ function clean(list) {
   return list.map((p, index) => {
     const text = key => typeof p[key] === 'string' ? p[key].trim().slice(0, 1000) : ''
     const array = key => Array.isArray(p[key]) ? p[key].filter(x => typeof x === 'string').map(x => x.trim().slice(0, 200)).filter(Boolean).slice(0, 50) : []
-    const item = { id: text('id') || String(index + 1).padStart(2, '0'), name: text('name'), photo: text('photo'), category: text('category'), title: text('title'), description: text('description'), audience: array('audience'), programs: array('programs'), certifications: array('certifications'), educationCareer: array('educationCareer') }
+    const email = text('email')
+    const item = { id: text('id') || String(index + 1).padStart(2, '0'), name: text('name'), photo: text('photo'), category: text('category'), title: text('title'), description: text('description'), audience: array('audience'), programs: array('programs'), certifications: array('certifications'), educationCareer: array('educationCareer'), ...(email && emailPattern.test(email) ? { email } : {}) }
     if (!item.name || !item.category || !item.title || !item.description || !item.photo || !item.audience.length || !item.programs.length) throw new Error('invalid')
     return item
   })
 }
 async function readData() { try { return JSON.parse(await readFile(file, 'utf8')) } catch { return fallback } }
 async function writeData(list) { await mkdir(dirname(file), { recursive: true }); await writeFile(file, JSON.stringify(list, null, 2) + '\n') }
+const publicProfile = ({ email, ...profile }) => profile
 export async function getInstructors(env = {}) { if (env.INSTRUCTORS_KV) return JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || JSON.stringify(fallback)); return readData() }
+export async function getInstructorEmails(env = {}) { const list = await getInstructors(env); return Object.fromEntries(list.filter(p => p.email && emailPattern.test(p.email)).map(p => [p.id, p.email])) }
 export async function setInstructors(env = {}, list) { const value = clean(list); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('instructors', JSON.stringify(value)); else await writeData(value); return value }
 export async function handleAdmin(req, env = {}) {
   const url = new URL(req.url); const path = url.pathname
-  if (path === '/api/instructors' && req.method === 'GET') return Response.json(await getInstructors(env), { headers: { 'Cache-Control': 'no-store' } })
+  if (path === '/api/instructors' && req.method === 'GET') return Response.json((await getInstructors(env)).map(publicProfile), { headers: { 'Cache-Control': 'no-store' } })
   if (path === '/api/admin/login' && req.method === 'POST') {
     const body = await req.json().catch(() => ({}))
     if (!env.ADMIN_ID || !env.ADMIN_PASSWORD_HASH || body.id !== env.ADMIN_ID || typeof body.password !== 'string' || !passwordMatches(body.password, env.ADMIN_PASSWORD_HASH)) return new Response('', { status: 401 })
     return Response.json({ ok: true }, { headers: { 'Set-Cookie': `${cookie}=${token(env)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` } })
   }
   if (path === '/api/admin/logout' && req.method === 'POST') return new Response('', { status: 204, headers: { 'Set-Cookie': `${cookie}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` } })
+  if (path === '/api/admin/instructors' && req.method === 'GET') { if (!valid(req, env)) return new Response('', { status: 401 }); return Response.json(await getInstructors(env), { headers: { 'Cache-Control': 'no-store' } }) }
   if (path === '/api/admin/instructors' && req.method === 'PUT') {
     if (!valid(req, env)) return new Response('', { status: 401 })
     const body = await req.json().catch(() => null); if (!body) return new Response('', { status: 400 })

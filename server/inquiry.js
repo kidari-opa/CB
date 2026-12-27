@@ -14,6 +14,13 @@ function parseInstructorEmails(value) {
   }
 }
 
+export function instructorEmailsFromProfiles(profiles) {
+  if (!Array.isArray(profiles)) return {}
+  return Object.fromEntries(profiles
+    .filter(profile => /^\d{2}$/.test(profile?.id) && typeof profile.email === 'string' && emailPattern.test(profile.email))
+    .map(profile => [profile.id, profile.email]))
+}
+
 export function validate(data) {
   if (!data || data.website || data.consent !== 'yes') return null
   // Membership questions come from individuals, so an affiliation is optional there.
