@@ -17,11 +17,11 @@ function parseInstructorEmails(value) {
 export function instructorEmailsFromProfiles(profiles) {
   if (!Array.isArray(profiles)) return {}
   return Object.fromEntries(profiles
-    .filter(profile => /^\d{2}$/.test(profile?.id) && typeof profile.email === 'string' && emailPattern.test(profile.email))
+    .filter(profile => /^[A-Za-z0-9_-]{1,50}$/.test(profile?.id) && typeof profile.email === 'string' && emailPattern.test(profile.email))
     .map(profile => [profile.id, profile.email]))
 }
 
-export function validate(data) {
+export function validate(data, availableInstructors = instructors) {
   if (!data || data.website || data.consent !== 'yes') return null
   // Membership questions come from individuals, so an affiliation is optional there.
   const kind = data.kind ?? 'matching'
@@ -36,7 +36,7 @@ export function validate(data) {
   }
   if (!/^0\d{1,2}[ -]?\d{3,4}[ -]?\d{4}$/.test(result.phone)) return null
   if (kind === 'member') return result
-  const profile = instructors.find(p => p.id === data.instructor)
+  const profile = availableInstructors.find(p => p.id === data.instructor)
   if (!profile && data.instructor !== '') return null
   result.instructor = profile
     ? [profile.name, profile.category, sampleProfiles && '예시 프로필과 유사한 수업 요청'].filter(Boolean).join(' · ')

@@ -1,5 +1,5 @@
 import { mailConfig, sendInquiry, validate } from '../server/mailer.js'
-import { getInstructorEmails } from '../server/admin.js'
+import { getInstructorEmails, getInstructors } from '../server/admin.js'
 
 const requests = new Map()
 const windowMs = 600_000
@@ -27,7 +27,8 @@ export default async function inquiry(req, res) {
   if (!config) return res.status(503).end()
   const ip = (process.env.VERCEL && req.headers['x-real-ip']) || req.ip || req.socket.remoteAddress
   if (!allowed(ip)) return res.status(429).end()
-  const fields = validate(req.body)
+  const profiles = await getInstructors(process.env)
+  const fields = validate(req.body, profiles)
   if (!fields) return res.status(400).end()
   try {
     await sendInquiry(fields, { ...config, instructorEmails: { ...config.instructorEmails, ...await getInstructorEmails(process.env) } })

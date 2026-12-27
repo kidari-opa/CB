@@ -39,7 +39,8 @@ export async function handleInquiry(request, env, deliver) {
   try {
     const raw = await readBody(request)
     if (raw === null) return empty(413)
-    fields = validate(JSON.parse(raw))
+    const profiles = env.INSTRUCTORS_KV ? JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || '[]') : undefined
+    fields = validate(JSON.parse(raw), profiles)
   } catch {
     return empty(400)
   }
