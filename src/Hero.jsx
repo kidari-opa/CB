@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { mergeFields } from './catalog'
 import { defaultHomeFields } from './homeFields'
+import { defaultHomeContent } from './homeContent'
 import { useStill } from './ui'
 
 function Arch({ field, index, scrollY, browse }) {
@@ -17,8 +18,8 @@ function Arch({ field, index, scrollY, browse }) {
 
 export default function Hero({ browse }) {
   const still = useStill()
-  const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields)
-  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields')]).then(async ([instructorsResponse, fieldsResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); if (Array.isArray(fieldsValue) && fieldsValue.length) setHomeFields(fieldsValue) }).catch(() => {}) }, [])
+  const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields), [homeContent, setHomeContent] = useState(defaultHomeContent)
+  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields'), fetch('/api/home-content')]).then(async ([instructorsResponse, fieldsResponse, contentResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); if (Array.isArray(fieldsValue) && fieldsValue.length) setHomeFields(fieldsValue); if (contentResponse.ok) contentResponse.json().then(value => setHomeContent({ ...defaultHomeContent, ...value })) }).catch(() => {}) }, [])
   const allFields = homeFields.length ? homeFields : mergeFields(people)
   const { scrollY } = useScroll()
   const scale = useTransform(scrollY, [0, 900], [1, .88])
@@ -31,7 +32,7 @@ export default function Hero({ browse }) {
         <g stroke="#EDC25A" strokeWidth="74" opacity=".6"><circle cx="1090" cy="900" r="700" /><circle cx="1090" cy="900" r="550" /></g>
       </svg>
       <motion.div className="hero-copy" style={still ? undefined : { y: copyY, opacity: copyOpacity }}>
-        <h1><span>시설과 기관이 찾는 강사,</span><span><em style={{ color: '#8A2A0B', fontStyle: 'normal' }}>충북여가문화협회</em>가 추천합니다</span></h1>
+        <h1><span>{homeContent.heroLead}</span><span><em style={{ color: '#8A2A0B', fontStyle: 'normal' }}>{homeContent.heroBrand}</em>{homeContent.heroTail}</span></h1>
         <p>사회복지시설과 기관에 여가·문화·건강 분야의 전문 강사를 매칭합니다.</p>
         <div className="actions">
           <a className="button dark" href="#instructors" onClick={() => browse('')}>강사 찾기 <ArrowRight size={20} /></a>

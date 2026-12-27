@@ -21,7 +21,7 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
     if (path === '/api/inquiry') return handleInquiry(request, env, deliver)
-    if (path === '/api/instructors' || path === '/api/home-fields' || path === '/api/about-content' || path === '/api/privacy-content' || path === '/api/class-content' || path.startsWith('/api/admin/')) {
+    if (path === '/api/instructors' || path === '/api/home-fields' || path === '/api/home-content' || path === '/api/about-content' || path === '/api/privacy-content' || path === '/api/class-content' || path.startsWith('/api/admin/')) {
       const response = await handleAdmin(request, env)
       if (response) return response
     }
