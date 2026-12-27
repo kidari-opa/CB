@@ -2,29 +2,25 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, CalendarDays, UserRound } from 'lucide-react'
 import { classes } from './catalog'
+import { defaultClassContent } from './classContent'
 import { Reveal } from './ui'
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-const audiences = [
-  ['사회복지 현장에서 강의하는 강사', '다른 강사의 프로그램과 진행법을 배워 내 수업에 활용합니다.'],
-  ['사회복지 강사로 성장하고 싶은 분', '현장에서 활동하는 강사에게 직접 배우며 실력을 쌓습니다.'],
-  ['정기클래스를 듣고 싶은 모든 분', '관심 있는 수업이 있다면 누구나 회원 등록을 문의할 수 있습니다.'],
-]
 const months = [...classes.map(c => [c.id, c.month]), ['next', '2027년']]
 
-function Recruit({ join }) {
+function Recruit({ join, content }) {
+  const titleLines = content.recruitTitle.split('\n')
   return <div className="wrap recruit">
     <Reveal>
-      <h2><span className="nowrap">2027년 정기클래스</span> <span className="nowrap">회원을 모집합니다</span></h2>
-      <p>협회는 2026년에 건강체조, 치매예방 레크리에이션, 실버인지미술, 뮤직테라피 등 정기클래스를 일곱 번 열었습니다. 2027년에도 현장에서 바로 활용할 수 있는 프로그램으로 수업을 이어갑니다.</p>
-      <p>회원으로 등록하면 저렴한 비용으로 수업을 듣고 강의 실력을 키울 수 있습니다. 사회복지 강사로 성장하고 싶은 분에게도 좋은 기회입니다.</p>
-      <a className="button gold" href="#contact" onClick={join}>회원 등록 문의하기 <ArrowRight size={20} /></a>
-      <small>2027년 일정과 회원비는 문의하시면 안내해 드립니다.</small>
+      <h2>{titleLines.map((line, index) => <span key={index} className="nowrap">{line}</span>)}</h2>
+      {content.recruitParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      <a className="button gold" href="#contact" onClick={join}>{content.recruitButton} <ArrowRight size={20} /></a>
+      <small>{content.recruitNote}</small>
     </Reveal>
     <Reveal delay={.12}>
-      <h3>이런 분을 기다립니다</h3>
-      <ul>{audiences.map(([title, text]) => <li key={title}><b>{title}</b>{text}</li>)}</ul>
+      <h3>{content.audienceTitle}</h3>
+      <ul>{content.audiences.map(audience => <li key={audience.title}><b>{audience.title}</b>{audience.text}</li>)}</ul>
     </Reveal>
   </div>
 }
@@ -36,6 +32,9 @@ export default function Classes({ join }) {
   const bar = useRef(null)
   const [travel, setTravel] = useState(0)
   const [current, setCurrent] = useState(0)
+  const [content, setContent] = useState(defaultClassContent)
+
+  useEffect(() => { fetch('/api/class-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.recruitTitle) setContent({ ...defaultClassContent, ...value }) }).catch(() => {}) }, [])
 
   useIsoLayoutEffect(() => {
     const wide = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
@@ -72,12 +71,12 @@ export default function Classes({ join }) {
   }
 
   return <section id="classes" className="classes">
-    <Recruit join={join} />
+    <Recruit join={join} content={content} />
     <div ref={section} style={travel ? { height: `calc(100svh + ${travel}px)` } : undefined}>
       <div className={travel ? 'pin' : 'free'}>
         <div className="wrap classes-head">
-          <h3>2026년에는 이런 수업을 했습니다</h3>
-          <p>2027년에도 풍요로운 수업으로 함께 하겠습니다. 정기클래스 회원으로 가입해 주세요. 감사합니다.</p>
+          <h3>{content.historyTitle}</h3>
+          <p>{content.historyIntro}</p>
         </div>
         <div className="rail" tabIndex={travel ? undefined : 0} role="group" aria-label="2026년 정기클래스 목록"
           onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / (el.scrollWidth - el.clientWidth)) }}>
@@ -96,9 +95,9 @@ export default function Classes({ join }) {
             </li>)}
             <li className="class-card next">
               <strong>2027년</strong>
-              <h4>다음 수업은 회원으로 함께하세요</h4>
-              <p>정기클래스 회원 등록을 받고 있습니다. 궁금한 점은 문의하기에 남겨 주세요.</p>
-              <a className="button dark" href="#contact" onClick={join}>회원 등록 문의 <ArrowRight size={20} /></a>
+              <h4>{content.nextTitle}</h4>
+              <p>{content.nextText}</p>
+              <a className="button dark" href="#contact" onClick={join}>{content.nextButton} <ArrowRight size={20} /></a>
             </li>
           </motion.ol>
         </div>
