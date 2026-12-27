@@ -12,6 +12,7 @@ const dec = value => Buffer.from(value, 'base64url').toString()
 const secret = env => env.ADMIN_SESSION_SECRET || ''
 const sign = (value, env) => createHmac('sha256', secret(env)).update(value).digest('base64url')
 function token(env) { const exp = Date.now() + 8 * 60 * 60 * 1000; const value = `admin.${exp}`; return `${enc(value)}.${sign(value, env)}` }
+const contactEmails = (value, fallback = '') => [...new Set((Array.isArray(value) ? value : [value || fallback]).filter(item => typeof item === 'string').map(item => item.trim()).filter(Boolean))].slice(0, 2)
 function valid(req, env) {
   const value = (req.headers.cookie || '').match(new RegExp(`${cookie}=([^;]+)`))?.[1]
   if (!value || !secret(env)) return false
@@ -42,10 +43,10 @@ function clean(list) {
 }
 async function readData() { try { return JSON.parse(await readFile(file, 'utf8')) } catch { return fallback } }
 async function writeData(list) { await mkdir(dirname(file), { recursive: true }); await writeFile(file, JSON.stringify(list, null, 2) + '\n') }
-async function readSettings(env = {}) { try { return JSON.parse(await readFile(settingsFile, 'utf8')) } catch { return { matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' } } }
+async function readSettings(env = {}) { try { const value = JSON.parse(await readFile(settingsFile, 'utf8')); return { matchingEmail: contactEmails(value.matchingEmail, env.CONTACT_TO), memberEmail: contactEmails(value.memberEmail, env.CONTACT_TO) } } catch { return { matchingEmail: contactEmails('', env.CONTACT_TO), memberEmail: contactEmails('', env.CONTACT_TO) } } }
 async function writeSettings(settings) { await mkdir(dirname(settingsFile), { recursive: true }); await writeFile(settingsFile, JSON.stringify(settings, null, 2) + '\n') }
-export async function getContactSettings(env = {}) { if (env.INSTRUCTORS_KV) return JSON.parse(await env.INSTRUCTORS_KV.get('contact_settings') || JSON.stringify({ matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' })); return readSettings(env) }
-export async function setContactSettings(env = {}, input) { const value = { matchingEmail: String(input?.matchingEmail || '').trim(), memberEmail: String(input?.memberEmail || '').trim() }; if (!emailPattern.test(value.matchingEmail) || !emailPattern.test(value.memberEmail)) throw new Error('invalid'); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('contact_settings', JSON.stringify(value)); else await writeSettings(value); return value }
+export async function getContactSettings(env = {}) { if (env.INSTRUCTORS_KV) { const value = JSON.parse(await env.INSTRUCTORS_KV.get('contact_settings') || '{}'); return { matchingEmail: contactEmails(value.matchingEmail, env.CONTACT_TO), memberEmail: contactEmails(value.memberEmail, env.CONTACT_TO) } } return readSettings(env) }
+export async function setContactSettings(env = {}, input) { const value = { matchingEmail: contactEmails(input?.matchingEmail), memberEmail: contactEmails(input?.memberEmail) }; if (!value.matchingEmail.length || !value.memberEmail.length || [...value.matchingEmail, ...value.memberEmail].some(email => !emailPattern.test(email))) throw new Error('invalid'); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('contact_settings', JSON.stringify(value)); else await writeSettings(value); return value }
 const publicProfile = ({ email, ...profile }) => profile
 export async function getInstructors(env = {}) { if (env.INSTRUCTORS_KV) return JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || JSON.stringify(fallback)); return readData() }
 export async function getInstructorEmails(env = {}) { const list = await getInstructors(env); return Object.fromEntries(list.filter(p => p.email && emailPattern.test(p.email)).map(p => [p.id, p.email])) }
