@@ -1,13 +1,12 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { audiences, classes, fields } from './catalog'
+import { defaultAboutContent } from './aboutContent'
 import { Reveal, useStill } from './ui'
-
-const purpose = '충북 지역 사회복지시설과 주민에게 질 높은 여가·문화·건강 교육 프로그램을 보급하고, 현장 경험이 풍부한 전문 강사의 활동을 지원합니다.'
 
 function Word({ progress, range, children }) {
   const color = useTransform(progress, range, ['#C9BFB6', '#2A1A10'])
-  return <><motion.span style={{ color }}>{children}</motion.span>{' '}</>
+  return <motion.span style={{ color }}>{children}</motion.span>
 }
 
 // 스크롤에 맞춰 사진이 아치 안에서 천천히 움직입니다.
@@ -19,15 +18,19 @@ function AboutPhoto({ progress, still }) {
 export default function About() {
   const text = useRef(null)
   const still = useStill()
+  const [purpose, setPurpose] = useState(defaultAboutContent.purpose)
   const { scrollYProgress } = useScroll({ target: text, offset: ['start .85', 'end .45'] })
-  const words = purpose.split(' ')
+  useEffect(() => { fetch('/api/about-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.purpose) setPurpose(value.purpose) }).catch(() => {}) }, [])
+  const tokens = purpose.split(/(\s+)/)
+  const wordCount = tokens.filter(token => /\S/.test(token)).length
+  let wordIndex = 0
   const held = classes.filter(c => !c.rest).length
   return <section id="about" className="about">
     <div className="wrap">
       <Reveal as="h2" className="lead-title">협회 소개</Reveal>
       <div className="about-grid">
         <p className="words" ref={text}>
-          {still ? purpose : words.map((word, i) => <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>{word}</Word>)}
+          {still ? purpose : tokens.map((token, i) => /\s+/.test(token) ? token : <Word key={i} progress={scrollYProgress} range={[wordIndex++ / wordCount, wordIndex / wordCount]}>{token}</Word>)}
         </p>
         <AboutPhoto progress={scrollYProgress} still={still} />
       </div>

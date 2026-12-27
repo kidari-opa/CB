@@ -105,7 +105,7 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .about { position: relative; z-index: 1; padding: clamp(112px, 10vw, 150px) 0 clamp(80px, 9vw, 130px); border-radius: 44px 44px 0 0; background: #fff; box-shadow: 0 -20px 60px rgb(42 26 16 / 12%); }
 .lead-title { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -.03em; margin-bottom: 26px; }
 .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: clamp(32px, 7vw, 110px); align-items: end; }
-.words { color: var(--ink); font-size: clamp(27px, 3.5vw, 50px); font-weight: 700; line-height: 1.42; letter-spacing: -.04em; }
+.words { color: var(--ink); font-size: clamp(27px, 3.5vw, 50px); font-weight: 700; line-height: 1.42; letter-spacing: -.04em; white-space: pre-wrap; }
 .about-photo { aspect-ratio: 1 / 1.08; overflow: hidden; border-radius: 999px 999px 32px 32px; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: clamp(56px, 7vw, 100px); }
 .facts > div { padding-top: 22px; border-top: 2px solid var(--ink); }
