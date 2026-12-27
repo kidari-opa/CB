@@ -33,7 +33,7 @@ export default function Hero({ browse }) {
       </svg>
       <motion.div className="hero-copy" style={still ? undefined : { y: copyY, opacity: copyOpacity }}>
         <h1><span>{homeContent.heroLead}</span><span><em style={{ color: '#8A2A0B', fontStyle: 'normal' }}>{homeContent.heroBrand}</em>{homeContent.heroTail}</span></h1>
-        <p>사회복지시설과 기관에 여가·문화·건강 분야의 전문 강사를 매칭합니다.</p>
+        <p>{homeContent.heroDescription}</p>
         <div className="actions">
           <a className="button dark" href="#instructors" onClick={() => browse('')}>강사 찾기 <ArrowRight size={20} /></a>
           <a className="button light" href="#contact">문의하기</a>
