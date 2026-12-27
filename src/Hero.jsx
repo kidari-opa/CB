@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { fields, mergeFields } from './catalog'
+import { mergeFields } from './catalog'
+import { defaultHomeFields } from './homeFields'
 import { useStill } from './ui'
 
 function Arch({ field, index, scrollY, browse }) {
@@ -16,9 +17,9 @@ function Arch({ field, index, scrollY, browse }) {
 
 export default function Hero({ browse }) {
   const still = useStill()
-  const [people, setPeople] = useState([])
-  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : []).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
-  const allFields = mergeFields(people)
+  const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields)
+  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields')]).then(async ([instructorsResponse, fieldsResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); if (Array.isArray(fieldsValue) && fieldsValue.length) setHomeFields(fieldsValue) }).catch(() => {}) }, [])
+  const allFields = homeFields.length ? homeFields : mergeFields(people)
   const { scrollY } = useScroll()
   const scale = useTransform(scrollY, [0, 900], [1, .88])
   const copyY = useTransform(scrollY, [0, 600], [0, -70])

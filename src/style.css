@@ -412,4 +412,12 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 .admin-remove-selected:disabled { color: #b9afa8; cursor: not-allowed; text-decoration: none; }
 .admin-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .admin-settings > p { max-width: 58em; margin-bottom: 26px; }
+.admin-home-fields > p { max-width: 58em; margin-bottom: 26px; }
+.admin-home-field-list { display: grid; gap: 24px; }
+.admin-home-field { display: grid; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; }
+.admin-home-field legend { padding: 0 8px; font-size: 19px; color: var(--ink); }
+.admin-home-field .admin-photo { padding: 0; }
+.admin-subtitles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.admin-subtitles > span { grid-column: 1 / -1; color: var(--body); font-weight: 650; }
+.admin-subtitles small { color: #9a8d83; font-weight: 450; }
 @media (max-width: 700px) { .admin-head-actions { width: 100%; } }

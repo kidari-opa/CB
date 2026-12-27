@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
-import { fields, mergeFields } from './catalog'
+import { mergeFields } from './catalog'
+import { defaultHomeFields } from './homeFields'
 import { Reveal } from './ui'
 
 export default function Fields({ browse }) {
   const [active, setActive] = useState(0)
-  const [people, setPeople] = useState([])
-  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : []).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
-  const allFields = mergeFields(people)
+  const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields)
+  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields')]).then(async ([instructorsResponse, fieldsResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); if (Array.isArray(fieldsValue) && fieldsValue.length) setHomeFields(fieldsValue) }).catch(() => {}) }, [])
+  const allFields = homeFields.length ? homeFields : mergeFields(people)
   const field = allFields[active] || allFields[0]
   return <section id="fields" className="fields wrap">
     <Reveal className="section-head">
