@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createHmac, pbkdf2Sync, timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { instructors as fallback } from '../src/catalog.js'
@@ -7,7 +7,7 @@ const file = resolve('data/instructors.json')
 const cookie = 'cb_admin'
 const enc = value => Buffer.from(value).toString('base64url')
 const dec = value => Buffer.from(value, 'base64url').toString()
-const secret = env => env.ADMIN_SESSION_SECRET || env.ADMIN_PASSWORD || ''
+const secret = env => env.ADMIN_SESSION_SECRET || ''
 const sign = (value, env) => createHmac('sha256', secret(env)).update(value).digest('base64url')
 function token(env) { const exp = Date.now() + 8 * 60 * 60 * 1000; const value = `admin.${exp}`; return `${enc(value)}.${sign(value, env)}` }
 function valid(req, env) {
@@ -17,6 +17,15 @@ function valid(req, env) {
   const text = dec(raw); const [role, exp] = text.split('.')
   if (role !== 'admin' || Number(exp) < Date.now()) return false
   const a = Buffer.from(signature), b = Buffer.from(sign(text, env)); return a.length === b.length && timingSafeEqual(a, b)
+}
+function passwordMatches(password, encoded) {
+  const [algorithm, rounds, saltText, hashText] = String(encoded || '').split('$')
+  if (algorithm !== 'pbkdf2_sha256' || !Number.isInteger(Number(rounds)) || Number(rounds) < 300000 || !saltText || !hashText) return false
+  try {
+    const expected = Buffer.from(hashText, 'base64url')
+    const actual = pbkdf2Sync(password, Buffer.from(saltText, 'base64url'), Number(rounds), expected.length, 'sha256')
+    return actual.length === expected.length && timingSafeEqual(actual, expected)
+  } catch { return false }
 }
 function clean(list) {
   if (!Array.isArray(list) || list.length > 200) throw new Error('invalid')
@@ -36,8 +45,8 @@ export async function handleAdmin(req, env = {}) {
   const url = new URL(req.url); const path = url.pathname
   if (path === '/api/instructors' && req.method === 'GET') return Response.json(await getInstructors(env), { headers: { 'Cache-Control': 'no-store' } })
   if (path === '/api/admin/login' && req.method === 'POST') {
-    const body = await req.json().catch(() => ({}));
-    if (!env.ADMIN_ID || !env.ADMIN_PASSWORD || body.id !== env.ADMIN_ID || body.password !== env.ADMIN_PASSWORD) return new Response('', { status: 401 })
+    const body = await req.json().catch(() => ({}))
+    if (!env.ADMIN_ID || !env.ADMIN_PASSWORD_HASH || body.id !== env.ADMIN_ID || typeof body.password !== 'string' || !passwordMatches(body.password, env.ADMIN_PASSWORD_HASH)) return new Response('', { status: 401 })
     return Response.json({ ok: true }, { headers: { 'Set-Cookie': `${cookie}=${token(env)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` } })
   }
   if (path === '/api/admin/logout' && req.method === 'POST') return new Response('', { status: 204, headers: { 'Set-Cookie': `${cookie}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` } })

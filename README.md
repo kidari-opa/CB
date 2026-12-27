@@ -35,9 +35,11 @@ npm run release -- --builds
 
 ### 관리자 강사 관리
 
-사이트 하단 개인정보처리방침 오른쪽의 **관리자**에서 `/admin`에 들어가 관리자 ID와 비밀번호로 로그인할 수 있습니다. 로그인 뒤 강사별 이름, 사진 경로, 분야, 소개, 대상, 프로그램, 자격증, 학력·경력을 수정하고 강사를 추가하거나 삭제한 뒤 **전체 저장**을 누르면 공개 강사 목록에 반영됩니다. 관리자 인증 정보는 화면이나 Git에 넣지 말고 서버 환경변수 `ADMIN_ID`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`으로 설정합니다.
+사이트 하단 개인정보처리방침 오른쪽의 **관리자**에서 `/admin`에 들어가 관리자 ID와 비밀번호로 로그인할 수 있습니다. 로그인 뒤 강사별 이름, 사진 경로, 분야, 소개, 대상, 프로그램, 자격증, 학력·경력을 수정하고 강사를 추가하거나 삭제한 뒤 **전체 저장**을 누르면 공개 강사 목록에 반영됩니다. 관리자 인증 정보는 화면이나 Git에 넣지 말고 `ADMIN_ID`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` Secret으로 설정합니다. 비밀번호는 PBKDF2-HMAC-SHA256과 개별 Salt를 사용한 일방향 해시로만 저장합니다.
 
-Node 서버는 `data/instructors.json`에 저장하며, Cloudflare Worker에서는 `INSTRUCTORS_KV` KV 바인딩을 사용합니다. 운영 배포 전에 Cloudflare KV namespace를 만든 뒤 `wrangler.jsonc`의 `kv_namespaces`에 `{ "binding": "INSTRUCTORS_KV", "id": "생성된 namespace ID" }`를 연결하고, 세 가지 관리자 값을 Secret으로 등록해야 저장 기능이 활성화됩니다. KV가 연결되지 않은 상태에서는 공개 목록 조회만 기본 카탈로그로 동작하고 관리자 저장은 차단됩니다.
+초기 비밀번호 해시는 저장소 루트에서 `printf '%s' '새 비밀번호' | node scripts/hash-admin-password.js`로 생성합니다. 출력된 한 줄을 Cloudflare Secret `ADMIN_PASSWORD_HASH`에 넣고, 원래의 `ADMIN_PASSWORD` Secret이 있다면 삭제한 뒤 Deploy합니다. 해시 생성 명령에 실제 비밀번호를 셸 히스토리에 남기지 않으려면 비밀번호를 표준입력으로 전달하는 별도 비밀 입력 방식을 사용하세요.
+
+Node 서버는 `data/instructors.json`에 저장하며, Cloudflare Worker에서는 `INSTRUCTORS_KV` KV 바인딩을 사용합니다. 운영 배포 전에 Cloudflare KV namespace를 만든 뒤 `wrangler.jsonc`의 `kv_namespaces`에 `{ "binding": "INSTRUCTORS_KV", "id": "생성된 namespace ID" }`를 연결하고, `ADMIN_ID`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` 세 가지 관리자 값을 Secret으로 등록해야 저장 기능이 활성화됩니다. KV가 연결되지 않은 상태에서는 공개 목록 조회만 기본 카탈로그로 동작하고 관리자 저장은 차단됩니다.
 
 1. [강사 목록](src/catalog.js)에 공개에 동의한 실제 강사와 프로그램을 등록합니다. 지금 등록된 8명은 화면 구성을 위한 가상 인물이며 사이트에도 ‘예시’로 표시됩니다. 강사별 고유 ID를 유지하고 분야는 `fields`의 이름을 사용합니다. 사진은 공개 동의를 받은 뒤 `public/photos`에 넣고 `photo`에 경로를 적습니다. 세로 사진(3:4)이 알맞습니다. 교체 후 `sampleProfiles`를 `false`로 바꾸면 예시 표시가 사라집니다.
 2. [개인정보처리방침](privacy.html)과 [문의 동의문](src/Contact.jsx)의 담당 부서, 권리 행사 창구, 시행일, 수집 항목 및 보관 기한을 실제 운영 방식에 맞게 확인합니다. 초안은 다음메일과 Gmail 수신, 협회 직접 회신, 최대 90일 보관을 전제로 작성했습니다. 호스팅과 메일 업체의 처리위탁 및 국외이전 여부도 확인하세요. 두 수신함의 문의 메일과 발신함 사본은 담당자가 기한 안에 휴지통까지 파기해야 합니다. 사이트가 받은편지함에서 메일을 자동 삭제하지 않습니다.
