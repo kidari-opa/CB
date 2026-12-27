@@ -47,7 +47,8 @@ export async function handleInquiry(request, env, deliver) {
   if (!fields) return empty(400)
   try {
     const profiles = env.INSTRUCTORS_KV ? JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || '[]') : []
-    await deliver(composeMessage(fields, { ...config, instructorEmails: { ...config.instructorEmails, ...instructorEmailsFromProfiles(profiles) } }), config.options)
+    const settings = env.INSTRUCTORS_KV ? JSON.parse(await env.INSTRUCTORS_KV.get('contact_settings') || JSON.stringify({ matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' })) : { matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' }
+    await deliver(composeMessage(fields, { ...config, to: settings.matchingEmail || config.to, memberTo: settings.memberEmail || config.to, instructorEmails: { ...config.instructorEmails, ...instructorEmailsFromProfiles(profiles) } }), config.options)
     return Response.json({ ok: true }, { headers })
   } catch {
     return empty(502)

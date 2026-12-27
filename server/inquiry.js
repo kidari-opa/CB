@@ -83,7 +83,7 @@ export function composeMessage(fields, config) {
   const instructorEmail = !member && share && fields.instructorId
     ? config.instructorEmails?.[fields.instructorId]
     : undefined
-  const to = instructorEmail || config.to
+  const to = member ? (config.memberTo || config.to) : (instructorEmail || config.to)
   const copies = [instructorEmail ? undefined : config.cc]
     .filter(Boolean)
     .filter((email, index, list) => list.findIndex(item => item.toLowerCase() === email.toLowerCase()) === index)

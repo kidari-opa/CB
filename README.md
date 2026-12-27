@@ -37,6 +37,8 @@ npm run release -- --builds
 
 사이트 하단 개인정보처리방침 오른쪽의 **관리자**에서 `/admin`에 들어가 관리자 ID와 비밀번호로 로그인할 수 있습니다. 로그인 뒤 강사별 이름, 강사 메일 주소, 사진 경로, 분야, 소개, 대상, 프로그램, 자격증, 학력·경력을 수정하고 강사를 추가하거나 삭제한 뒤 **전체 저장**을 누르면 공개 강사 목록에 반영됩니다. 강사 메일 주소는 관리자 화면과 문의 발송에만 사용하며 공개 강사 API에는 포함하지 않습니다. 선택 강사에게 연락처 전달에 동의한 문의는 해당 강사의 저장된 메일 주소로 발송되고, 메일 주소가 없으면 협회 대표 수신처로 발송됩니다. 관리자 인증 정보는 화면이나 Git에 넣지 말고 `ADMIN_ID`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` Secret으로 설정합니다. 비밀번호는 PBKDF2-HMAC-SHA256과 개별 Salt를 사용한 일방향 해시로만 저장합니다.
 
+관리자 화면의 **문의 메일 설정** 메뉴에서는 협회 추천 대표 메일과 정기클래스 회원 문의 대표 메일을 별도로 저장할 수 있습니다. 별도 설정이 없으면 기존 `CONTACT_TO`를 기본 수신처로 사용합니다.
+
 초기 비밀번호 해시는 저장소 루트에서 `printf '%s' '새 비밀번호' | node scripts/hash-admin-password.js`로 생성합니다. 출력된 한 줄을 Cloudflare Secret `ADMIN_PASSWORD_HASH`에 넣고, 원래의 `ADMIN_PASSWORD` Secret이 있다면 삭제한 뒤 Deploy합니다. 해시 생성 명령에 실제 비밀번호를 셸 히스토리에 남기지 않으려면 비밀번호를 표준입력으로 전달하는 별도 비밀 입력 방식을 사용하세요.
 
 Node 서버는 `data/instructors.json`에 저장하며, Cloudflare Worker에서는 `INSTRUCTORS_KV` KV 바인딩을 사용합니다. 운영 배포 전에 Cloudflare KV namespace를 만든 뒤 `wrangler.jsonc`의 `kv_namespaces`에 `{ "binding": "INSTRUCTORS_KV", "id": "생성된 namespace ID" }`를 연결하고, `ADMIN_ID`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` 세 가지 관리자 값을 Secret으로 등록해야 저장 기능이 활성화됩니다. KV가 연결되지 않은 상태에서는 공개 목록 조회만 기본 카탈로그로 동작하고 관리자 저장은 차단됩니다.

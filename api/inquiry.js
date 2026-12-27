@@ -1,5 +1,5 @@
 import { mailConfig, sendInquiry, validate } from '../server/mailer.js'
-import { getInstructorEmails, getInstructors } from '../server/admin.js'
+import { getContactSettings, getInstructorEmails, getInstructors } from '../server/admin.js'
 
 const requests = new Map()
 const windowMs = 600_000
@@ -31,7 +31,8 @@ export default async function inquiry(req, res) {
   const fields = validate(req.body, profiles)
   if (!fields) return res.status(400).end()
   try {
-    await sendInquiry(fields, { ...config, instructorEmails: { ...config.instructorEmails, ...await getInstructorEmails(process.env) } })
+    const settings = await getContactSettings(process.env)
+    await sendInquiry(fields, { ...config, to: settings.matchingEmail || config.to, memberTo: settings.memberEmail || config.to, instructorEmails: { ...config.instructorEmails, ...await getInstructorEmails(process.env) } })
     return res.status(200).json({ ok: true })
   } catch {
     // SMTP errors may include the private mailbox. Do not echo or log them.

@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { instructors as fallback } from '../src/catalog.js'
 
 const file = resolve('data/instructors.json')
+const settingsFile = resolve('data/contact-settings.json')
 const cookie = 'cb_admin'
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
 const enc = value => Buffer.from(value).toString('base64url')
@@ -41,6 +42,10 @@ function clean(list) {
 }
 async function readData() { try { return JSON.parse(await readFile(file, 'utf8')) } catch { return fallback } }
 async function writeData(list) { await mkdir(dirname(file), { recursive: true }); await writeFile(file, JSON.stringify(list, null, 2) + '\n') }
+async function readSettings(env = {}) { try { return JSON.parse(await readFile(settingsFile, 'utf8')) } catch { return { matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' } } }
+async function writeSettings(settings) { await mkdir(dirname(settingsFile), { recursive: true }); await writeFile(settingsFile, JSON.stringify(settings, null, 2) + '\n') }
+export async function getContactSettings(env = {}) { if (env.INSTRUCTORS_KV) return JSON.parse(await env.INSTRUCTORS_KV.get('contact_settings') || JSON.stringify({ matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' })); return readSettings(env) }
+export async function setContactSettings(env = {}, input) { const value = { matchingEmail: String(input?.matchingEmail || '').trim(), memberEmail: String(input?.memberEmail || '').trim() }; if (!emailPattern.test(value.matchingEmail) || !emailPattern.test(value.memberEmail)) throw new Error('invalid'); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('contact_settings', JSON.stringify(value)); else await writeSettings(value); return value }
 const publicProfile = ({ email, ...profile }) => profile
 export async function getInstructors(env = {}) { if (env.INSTRUCTORS_KV) return JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || JSON.stringify(fallback)); return readData() }
 export async function getInstructorEmails(env = {}) { const list = await getInstructors(env); return Object.fromEntries(list.filter(p => p.email && emailPattern.test(p.email)).map(p => [p.id, p.email])) }
@@ -55,6 +60,8 @@ export async function handleAdmin(req, env = {}) {
   }
   if (path === '/api/admin/logout' && req.method === 'POST') return new Response('', { status: 204, headers: { 'Set-Cookie': `${cookie}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` } })
   if (path === '/api/admin/instructors' && req.method === 'GET') { if (!valid(req, env)) return new Response('', { status: 401 }); return Response.json(await getInstructors(env), { headers: { 'Cache-Control': 'no-store' } }) }
+  if (path === '/api/admin/settings' && req.method === 'GET') { if (!valid(req, env)) return new Response('', { status: 401 }); return Response.json(await getContactSettings(env), { headers: { 'Cache-Control': 'no-store' } }) }
+  if (path === '/api/admin/settings' && req.method === 'PUT') { if (!valid(req, env)) return new Response('', { status: 401 }); try { return Response.json(await setContactSettings(env, await req.json())) } catch { return new Response('', { status: 400 }) } }
   if (path === '/api/admin/instructors' && req.method === 'PUT') {
     if (!valid(req, env)) return new Response('', { status: 401 })
     const body = await req.json().catch(() => null); if (!body) return new Response('', { status: 400 })
