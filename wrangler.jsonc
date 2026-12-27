@@ -18,6 +18,9 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "kv_namespaces": [
+    { "binding": "INSTRUCTORS_KV", "id": "8aeafda2842a4f85abbe25bcee3dfa4b" }
+  ],
   "ratelimits": [
     { "name": "INQUIRY_LIMITER", "namespace_id": "50473", "simple": { "limit": 5, "period": 60 } }
   ]
