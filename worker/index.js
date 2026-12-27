@@ -18,7 +18,7 @@ async function deliver(message, options) {
 }
 
 export default {
-  fetch(request, env) {
+  async fetch(request, env) {
     const path = new URL(request.url).pathname
     if (path === '/api/inquiry') return handleInquiry(request, env, deliver)
     if (path === '/api/instructors' || path.startsWith('/api/admin/')) {
