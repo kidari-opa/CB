@@ -82,7 +82,7 @@ export default function Classes({ join }) {
           onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / (el.scrollWidth - el.clientWidth)) }}>
           <motion.ol ref={track} style={{ x }}>
             {content.historyItems.map(c => <li key={c.id} className={c.rest ? 'class-card rest' : 'class-card'}>
-              <img src={`/photos/class-${c.id}.webp`} alt="" loading="lazy" onError={event => { event.currentTarget.src = '/photos/class-3.webp' }} />
+              <img src={c.photo || `/photos/class-${c.id}.webp`} alt="" loading="lazy" onError={event => { event.currentTarget.src = '/photos/class-3.webp' }} />
               <div className="class-text">
                 <strong>{c.month}</strong>
                 <h4>{c.title}</h4>
