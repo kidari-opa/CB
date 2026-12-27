@@ -1,5 +1,6 @@
 import { LogLevel, WorkerMailer } from 'worker-mailer'
 import { handleInquiry } from './inquiry.js'
+import { handleAdmin } from './admin.js'
 
 async function deliver(message, options) {
   // Use implicit TLS. Never send credentials over a plaintext socket.
@@ -20,6 +21,10 @@ export default {
   fetch(request, env) {
     const path = new URL(request.url).pathname
     if (path === '/api/inquiry') return handleInquiry(request, env, deliver)
+    if (path === '/api/instructors' || path.startsWith('/api/admin/')) {
+      const response = await handleAdmin(request, env)
+      if (response) return response
+    }
     if (path.startsWith('/api/')) return new Response(null, { status: 404 })
     return env.ASSETS.fetch(request)
   },

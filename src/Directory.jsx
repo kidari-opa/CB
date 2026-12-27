@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ChevronDown, Search } from 'lucide-react'
 import { audiences, fields, instructors, sampleProfiles } from './catalog'
@@ -35,11 +35,13 @@ export default function Directory({ field, setField, choose }) {
   const [audience, setAudience] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(null)
+  const [people, setPeople] = useState(instructors)
+  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : null).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
   const list = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-    return instructors.filter(p => (!field || p.category === field) && (!audience || p.audience.includes(audience))
+    return people.filter(p => (!field || p.category === field) && (!audience || p.audience.includes(audience))
       && words.every(word => [p.name, p.category, p.title, p.description, ...p.programs].join(' ').toLowerCase().includes(word)))
-  }, [field, audience, query])
+  }, [people, field, audience, query])
   const reset = () => { setField(''); setAudience(''); setQuery('') }
 
   return <section id="instructors" className="directory">

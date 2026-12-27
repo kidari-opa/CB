@@ -11,8 +11,10 @@ import Steps from './Steps'
 import Faq from './Faq'
 import Contact from './Contact'
 import { Brand } from './ui'
+import Admin from './Admin'
 
 export default function App() {
+  if (typeof location !== 'undefined' && location.pathname === '/admin') return <Admin />
   const [field, setField] = useState('')
   const [person, setPerson] = useState('')
   const [kind, setKind] = useState('matching')
@@ -43,7 +45,7 @@ export default function App() {
       <div className="wrap">
         <div><Brand /><p>충북 지역 사회복지시설과 기관을 위한 전문 강사 매칭</p></div>
         <nav aria-label="바닥글 메뉴">{nav.map(([id, title]) => <a key={id} href={'#' + id}>{title}</a>)}<a href="#contact">문의하기</a></nav>
-        <div className="legal"><a href="/privacy.html"><b>개인정보처리방침</b></a><small>© 2026 충북여가문화협회</small></div>
+        <div className="legal"><span><a href="/privacy.html"><b>개인정보처리방침</b></a><a href="/admin">관리자</a></span><small>© 2026 충북여가문화협회</small></div>
         <a className="icon-button top" href="#home" aria-label="맨 위로"><ArrowUp size={22} /></a>
       </div>
     </footer>
