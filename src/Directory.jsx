@@ -4,13 +4,13 @@ import { ArrowRight, ChevronDown, Search } from 'lucide-react'
 import { audiences, fields, instructors, sampleProfiles } from './catalog'
 import { Modal, Reveal } from './ui'
 
-const count = name => instructors.filter(p => !name || p.category === name).length
+const categoriesOf = person => person.categories?.length ? person.categories : person.category ? [person.category] : []
 
 function Profile({ person, onClose, choose }) {
   return <Modal label={`${person.name} 강사 프로필`} className="profile" onClose={onClose}>
     <div className="profile-art"><img src={person.photo} alt={person.name + ' 강사' + (sampleProfiles ? ' 예시 사진' : '')} /></div>
     <div className="profile-text">
-      <span className="field">{person.category}{sampleProfiles && ' · 예시 프로필'}</span>
+      <span className="field">{categoriesOf(person).join(' · ')}{sampleProfiles && ' · 예시 프로필'}</span>
       <h2>{person.name} <small>강사</small></h2>
       <p className="profile-title">{person.title}</p>
       <p>{person.description}</p>
@@ -37,11 +37,13 @@ export default function Directory({ field, setField, choose }) {
   const [open, setOpen] = useState(null)
   const [people, setPeople] = useState(instructors)
   useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : null).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
+  const availableCategories = useMemo(() => [...new Set(people.flatMap(categoriesOf))], [people])
+  const count = name => people.filter(p => !name || categoriesOf(p).includes(name)).length
   const availableAudiences = useMemo(() => [...new Set([...audiences, ...people.flatMap(p => p.audience || [])])], [people])
   const list = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-    return people.filter(p => (!field || p.category === field) && (!audience || p.audience.includes(audience))
-      && words.every(word => [p.name, p.category, p.title, p.description, ...p.programs].join(' ').toLowerCase().includes(word)))
+    return people.filter(p => (!field || categoriesOf(p).includes(field)) && (!audience || p.audience.includes(audience))
+      && words.every(word => [p.name, ...categoriesOf(p), p.title, p.description, ...p.programs].join(' ').toLowerCase().includes(word)))
   }, [people, field, audience, query])
   const reset = () => { setField(''); setAudience(''); setQuery('') }
 
@@ -53,7 +55,7 @@ export default function Directory({ field, setField, choose }) {
       </Reveal>
       <div className="filters">
         <div className="chips" role="group" aria-label="분야 선택">
-          {['', ...fields.map(f => f.name)].map(name => <button type="button" key={name} aria-pressed={field === name} onClick={() => setField(name)}>
+          {['', ...availableCategories].map(name => <button type="button" key={name} aria-pressed={field === name} onClick={() => setField(name)}>
             {name || '전체'} <small>{count(name)}</small></button>)}
         </div>
         <div className="search-row">
@@ -71,7 +73,7 @@ export default function Directory({ field, setField, choose }) {
           {list.map(p => <motion.li key={p.id} layout initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .94 }} transition={{ duration: .35 }}>
             <button type="button" aria-haspopup="dialog" onClick={() => setOpen(p)}>
               <span className="person-art"><img src={p.photo} alt="" width="378" height="506" loading="lazy" /></span>
-              <span className="field">{p.category}</span>
+              <span className="field">{categoriesOf(p).join(' · ')}</span>
               <strong>{p.name} <small>강사</small></strong>
               <span className="person-title">{p.title}</span>
             </button>
