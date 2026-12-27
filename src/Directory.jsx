@@ -37,6 +37,7 @@ export default function Directory({ field, setField, choose }) {
   const [open, setOpen] = useState(null)
   const [people, setPeople] = useState(instructors)
   useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : null).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
+  const availableAudiences = useMemo(() => [...new Set([...audiences, ...people.flatMap(p => p.audience || [])])], [people])
   const list = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return people.filter(p => (!field || p.category === field) && (!audience || p.audience.includes(audience))
@@ -58,7 +59,7 @@ export default function Directory({ field, setField, choose }) {
         <div className="search-row">
           <label className="select"><span className="sr-only">참여 대상</span>
             <select id="filter-audience" value={audience} onChange={e => setAudience(e.target.value)}>
-              <option value="">모든 대상</option>{audiences.map(a => <option key={a}>{a}</option>)}
+              <option value="">모든 대상</option>{availableAudiences.map(a => <option key={a}>{a}</option>)}
             </select><ChevronDown size={18} aria-hidden="true" /></label>
           <label className="search"><span className="sr-only">강사 검색</span><Search size={19} aria-hidden="false" />
             <input id="filter-query" type="search" placeholder="이름, 프로그램 검색" value={query} onChange={e => setQuery(e.target.value)} /></label>

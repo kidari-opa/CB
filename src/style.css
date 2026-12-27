@@ -405,6 +405,9 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 .admin-photo-help { margin-top: 10px; color: var(--body); font-size: 14.5px; line-height: 1.55; }
 .admin-photo-error { color: var(--rust); font-size: 15px; }
 .admin-photo-path { margin-top: -8px; color: #9a8d83; font-size: 14px; }
+.admin-custom-option { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.admin-custom-option input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 12px; background: #fff; outline-color: var(--orange); }
+.admin-custom-option .button { flex: none; }
 .admin-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .admin-settings > p { max-width: 58em; margin-bottom: 26px; }
 @media (max-width: 700px) { .admin-head-actions { width: 100%; } }
