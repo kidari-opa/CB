@@ -36,7 +36,7 @@ test('a chosen instructor receives the inquiry only after sharing consent', () =
   const config = mailConfig({ ...env, INSTRUCTOR_EMAILS: '{"01":"instructor@example.org"}' })
   const direct = composeMessage(validate({ ...data, share: 'yes' }), config)
   assert.equal(direct.to, 'instructor@example.org')
-  assert.equal(direct.cc, env.CONTACT_TO)
+  assert.equal(direct.cc, undefined)
   const office = composeMessage(validate(data), config)
   assert.equal(office.to, env.CONTACT_TO)
   assert.equal(office.cc, undefined)
