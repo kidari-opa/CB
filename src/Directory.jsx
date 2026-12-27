@@ -18,6 +18,14 @@ function Profile({ person, onClose, choose }) {
       <ul className="tags">{person.programs.map(p => <li key={p}>{p}</li>)}</ul>
       <h3>참여 대상</h3>
       <p>{person.audience.join(', ')}</p>
+      {person.certifications?.length > 0 && <>
+        <h3>자격증</h3>
+        <ul className="profile-list">{person.certifications.map(item => <li key={item}>{item}</li>)}</ul>
+      </>}
+      {person.educationCareer?.length > 0 && <>
+        <h3>학력·경력</h3>
+        <ul className="profile-list">{person.educationCareer.map(item => <li key={item}>{item}</li>)}</ul>
+      </>}
       <a className="button dark" href="#contact" onClick={() => choose(person.id)}>이 강사로 문의하기 <ArrowRight size={20} /></a>
     </div>
   </Modal>

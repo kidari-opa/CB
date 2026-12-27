@@ -29,7 +29,7 @@ test('Cloudflare uses the configured mailbox and returns no personal data', asyn
   assert.deepEqual(await res.json(), { ok: true })
   assert.equal(sent.message.to, env.CONTACT_TO)
   assert.equal(sent.options.port, 465)
-  assert.match(sent.message.text, /박서윤/)
+  assert.match(sent.message.text, /한애선/)
   assert.match(sent.message.text, /의자 체조 문의/)
 })
 

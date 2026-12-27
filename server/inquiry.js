@@ -1,5 +1,19 @@
 import { audiences, fields as topics, instructors, sampleProfiles } from '../src/catalog.js'
 
+const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
+
+function parseInstructorEmails(value) {
+  if (!value) return {}
+  try {
+    const parsed = JSON.parse(value)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    return Object.fromEntries(Object.entries(parsed)
+      .filter(([id, email]) => /^\d{2}$/.test(id) && typeof email === 'string' && emailPattern.test(email)))
+  } catch {
+    return {}
+  }
+}
+
 export function validate(data) {
   if (!data || data.website || data.consent !== 'yes') return null
   // Membership questions come from individuals, so an affiliation is optional there.
@@ -20,6 +34,7 @@ export function validate(data) {
   result.instructor = profile
     ? [profile.name, profile.category, sampleProfiles && '예시 프로필과 유사한 수업 요청'].filter(Boolean).join(' · ')
     : '협회 추천'
+  result.instructorId = profile?.id || ''
   // Optional choices must match the published lists. Blank means undecided.
   for (const [key, choices] of [['topic', topics.map(f => f.name)], ['audience', audiences]]) {
     const value = data[key] ?? ''
@@ -33,7 +48,7 @@ export function validate(data) {
 
 export function mailConfig(env) {
   const { CONTACT_TO: to, CONTACT_CC: cc } = env
-  const address = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
+  const address = emailPattern
   if (!to || !address.test(to)) return null
   if (cc && (!address.test(cc) || cc.toLowerCase() === to.toLowerCase())) return null
   // One app password is sufficient. A Gmail login always uses Google's TLS endpoint.
@@ -45,7 +60,7 @@ export function mailConfig(env) {
   if (!user || !pass || !address.test(from) || (gmail && gmail.length !== 16)) return null
   const port = gmail ? 465 : Number(env.SMTP_PORT || 465)
   return {
-    to, cc, from,
+    to, cc, from, instructorEmails: parseInstructorEmails(env.INSTRUCTOR_EMAILS),
     options: {
       host: gmail ? 'smtp.gmail.com' : env.SMTP_HOST || 'smtp.daum.net', port,
       secure: port === 465, requireTLS: true, auth: { user, pass },
@@ -58,10 +73,18 @@ export function mailConfig(env) {
 export function composeMessage(fields, config) {
   const { kind, organization, manager, phone, instructor, topic, audience, share, message } = fields
   const member = kind === 'member'
+  const instructorEmail = !member && share && fields.instructorId
+    ? config.instructorEmails?.[fields.instructorId]
+    : undefined
+  const to = instructorEmail || config.to
+  const copies = [instructorEmail && config.to, config.cc]
+    .filter(Boolean)
+    .filter((email, index, list) => list.findIndex(item => item.toLowerCase() === email.toLowerCase()) === index)
+  const cc = copies.join(',')
   return {
     from: { name: '충북여가문화협회', address: config.from },
-    to: config.to,
-    ...(config.cc && { cc: config.cc }),
+    to,
+    ...(cc && { cc }),
     subject: member ? '[충북여가문화협회] 정기클래스 회원 등록 문의' : '[충북여가문화협회] 새로운 강사 매칭 문의',
     text: [
       ...(member

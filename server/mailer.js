@@ -5,6 +5,8 @@ export { mailConfig, validate } from './inquiry.js'
 
 export async function sendInquiry(fields, config, createTransport = nodemailer.createTransport) {
   const transport = createTransport(config.options)
-  const info = await transport.sendMail(composeMessage(fields, config))
-  if (info.accepted?.length !== (config.cc ? 2 : 1)) throw new Error('Delivery refused')
+  const message = composeMessage(fields, config)
+  const info = await transport.sendMail(message)
+  const recipients = [message.to, ...(message.cc ? message.cc.split(',') : [])]
+  if (info.accepted?.length !== recipients.length) throw new Error('Delivery refused')
 }

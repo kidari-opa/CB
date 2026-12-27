@@ -16,7 +16,7 @@ const env = {
 test('only known fields and instructor IDs reach the fixed mailbox', async () => {
   const fields = validate({ ...data, to: 'another@example.org', from: 'user@example.org' })
   assert.equal(fields.organization, '테스트 기관')
-  assert.match(fields.instructor, /김지영/)
+  assert.match(fields.instructor, /오성운/)
   assert.equal(fields.to, undefined)
   assert.equal(validate({ ...data, instructor: '' }).instructor, '협회 추천')
   const config = mailConfig(env)
@@ -30,6 +30,16 @@ test('only known fields and instructor IDs reach the fixed mailbox', async () =>
     },
   }))
   await assert.rejects(sendInquiry(fields, config, () => ({ sendMail: () => ({ accepted: [] }) })))
+})
+
+test('a chosen instructor receives the inquiry only after sharing consent', () => {
+  const config = mailConfig({ ...env, INSTRUCTOR_EMAILS: '{"01":"instructor@example.org"}' })
+  const direct = composeMessage(validate({ ...data, share: 'yes' }), config)
+  assert.equal(direct.to, 'instructor@example.org')
+  assert.equal(direct.cc, env.CONTACT_TO)
+  const office = composeMessage(validate(data), config)
+  assert.equal(office.to, env.CONTACT_TO)
+  assert.equal(office.cc, undefined)
 })
 
 test('bad contact details, bot submissions, oversized requests and missing consent are rejected', () => {

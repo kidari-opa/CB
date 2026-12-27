@@ -209,6 +209,7 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .profile h2 { font-size: 40px; margin: 4px 0 8px; }
 .profile-title { margin-bottom: 14px; color: var(--ink); font-size: 20px; font-weight: 650; }
 .profile h3 { margin: 24px 0 10px; font-size: 17px; }
+.profile-list { display: grid; gap: 6px; padding-left: 20px; color: var(--body); line-height: 1.55; }
 .profile .button { width: 100%; margin-top: 30px; }
 
 /* 매칭 절차 */

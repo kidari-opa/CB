@@ -44,12 +44,16 @@ export const instructors = [
     title: '놀이로 여는 활기찬 하루',
     description: '미디어를 통해 얻는 정보를 비판적으로 이해하고, 미디어를 활용하여 분별 있게 소통하는 역량을 기릅니다.',
     audience: ['어르신'], programs: ['AI 프로그램 사용하기', '키오스크와 친해지기', 'AI를 이용한 게임 활'],
+    certifications: ['오성운 자격증1', '오성운 자격증2', '오성운 자격증3', '오성운 자격증4', '오성운 자격증5'],
+    educationCareer: ['오성운 학력1', '오성운 학력2', '오성운 경력1', '오성운 경력2', '오성운 경력3'],
   },
   {
     id: '02', name: '박영숙', photo: '/photos/portrait-2.png', category: '음악·실버합창',
     title: '추억을 함께 부르는 실버합창',
     description: '익숙한 가요에 얽힌 추억을 나누고 기타 반주에 맞춰 노래합니다. 한 소절씩 따라 부르며 자연스럽게 화음을 만듭니다.',
     audience: ['어르신'], programs: ['실버합창 교실', '통기타 노래 교실', '세대 공감 음악회'],
+    certifications: ['박영숙 자격증1', '박영숙 자격증2', '박영숙 자격증3', '박영숙 자격증4', '박영숙 자격증5'],
+    educationCareer: ['박영숙 학력1', '박영숙 학력2', '박영숙 경력1', '박영숙 경력2', '박영숙 경력3'],
   },
   {
     id: '03', name: '한애선', photo: '/photos/portrait-3.png', category: '건강·체조',
