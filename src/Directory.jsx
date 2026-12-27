@@ -17,7 +17,7 @@ function Profile({ person, onClose, choose }) {
       <h3>진행 프로그램</h3>
       <ul className="tags">{person.programs.map(p => <li key={p}>{p}</li>)}</ul>
       <h3>참여 대상</h3>
-      <p>{person.audience.join(', ')}</p>
+      <ul className="tags">{person.audience.map(audience => <li key={audience}>{audience}</li>)}</ul>
       {person.certifications?.length > 0 && <>
         <h3>자격증</h3>
         <ul className="profile-list">{person.certifications.map(item => <li key={item}>{item}</li>)}</ul>
