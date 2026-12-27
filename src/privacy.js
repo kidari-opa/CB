@@ -7,6 +7,7 @@ const esc = value => String(value || '').replace(/[&<>\"']/g, char => ({ '&': '&
 const tableInfo = {
   '1': ['구분', '항목', '목적'],
   '5': ['업체(국가)', '맡기는 일', '항목', '보유 기간'],
+  '20': ['버전', '내용'],
 }
 const renderBody = item => {
   const lines = String(item.body || '').split(/\n/).map(line => line.trim()).filter(Boolean)

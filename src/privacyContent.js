@@ -12,6 +12,6 @@ export const defaultPrivacyContent = {
     { id: '9', title: '개인정보 보호 담당', body: '담당 부서는 충북여가문화협회 운영 담당입니다. 문의하기에 ‘개인정보 요청’이라고 적고 요청 내용을 남겨주시면 담당자가 직접 연락드립니다.', visible: true },
     { id: '10', title: '권익침해 구제', body: '개인정보분쟁조정위원회: 1833-6972\n개인정보침해신고센터: 국번 없이 118\n대검찰청: 국번 없이 1301\n경찰청: 국번 없이 182', visible: true },
     { id: '11', title: '방침의 변경', body: '내용이 바뀌면 시행일 전에 이 페이지에서 알립니다.', visible: true },
-  ...Array.from({ length: 9 }, (_, index) => ({ id: String(index + 12), title: '', body: '', visible: false })),
+  ...Array.from({ length: 9 }, (_, index) => ({ id: String(index + 12), title: index === 8 ? '방침 변경 이력' : '', body: '', visible: false })),
   ],
 }
