@@ -7,7 +7,6 @@ import { Reveal } from './ui'
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-const months = [...defaultClassContent.historyItems.map(c => [c.id, c.month]), ['next', '2027년']]
 
 function Recruit({ join, content }) {
   const titleLines = content.recruitTitle.split('\n')
@@ -33,8 +32,9 @@ export default function Classes({ join }) {
   const [travel, setTravel] = useState(0)
   const [current, setCurrent] = useState(0)
   const [content, setContent] = useState(defaultClassContent)
+  const months = [...content.historyItems.map(c => [c.id, c.month]), ['next', '2027년']]
 
-  useEffect(() => { fetch('/api/class-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.recruitTitle) setContent({ ...defaultClassContent, ...value, historyItems: value.historyItems?.length ? value.historyItems : defaultClassContent.historyItems }) }).catch(() => {}) }, [])
+  useEffect(() => { fetch('/api/class-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.recruitTitle) setContent({ ...defaultClassContent, ...value, historyItems: Array.isArray(value.historyItems) ? value.historyItems : defaultClassContent.historyItems }) }).catch(() => {}) }, [])
 
   useIsoLayoutEffect(() => {
     const wide = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
