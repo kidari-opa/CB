@@ -26,6 +26,7 @@ export default {
       if (response) return response
     }
     if (path.startsWith('/api/')) return new Response(null, { status: 404 })
+    if (path === '/admin' || path === '/admin/') return env.ASSETS.fetch(new Request(new URL('/', request.url), request))
     return env.ASSETS.fetch(request)
   },
 }
