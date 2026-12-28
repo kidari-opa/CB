@@ -4,7 +4,7 @@ import { Brand, Modal } from './ui'
 
 export const nav = [
   ['about', '협회 소개'], ['classes', '정기클래스'], ['fields', '매칭 분야'],
-  ['instructors', '강사 찾기'], ['steps', '매칭 절차'], ['faq', '자주 묻는 질문'],
+  ['instructors', '강사 프로필'], ['steps', '매칭 절차'], ['faq', '자주 묻는 질문'],
 ]
 
 export default function Header() {

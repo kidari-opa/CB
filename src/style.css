@@ -173,7 +173,7 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .stage { position: relative; aspect-ratio: 1 / 1.06; }
 .stage .arch { position: absolute; inset: 0; overflow: hidden; }
 
-/* 강사 찾기 */
+/* 강사 프로필 */
 .directory { padding-block: clamp(112px, 10vw, 150px) clamp(90px, 9vw, 130px); background: var(--mist); }
 .filters { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 28px; margin-bottom: 40px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }

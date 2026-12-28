@@ -50,7 +50,7 @@ export default function Directory({ field, setField, choose }) {
   return <section id="instructors" className="directory">
     <div className="wrap">
       <Reveal className="section-head">
-        <h2>강사 찾기</h2>
+        <h2>강사 프로필</h2>
         <p>프로필을 눌러 수업 내용을 확인하고, 마음에 드는 강사로 바로 문의하세요.</p>
       </Reveal>
       <div className="filters">

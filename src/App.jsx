@@ -30,7 +30,7 @@ export default function App() {
   }, [])
 
   return <MotionConfig reducedMotion="user">
-    <a className="skip" href="#instructors">강사 찾기로 바로가기</a>
+    <a className="skip" href="#instructors">강사 프로필로 바로가기</a>
     <Header />
     <main>
       <div className="curtain"><Hero browse={setField} /><About /></div>

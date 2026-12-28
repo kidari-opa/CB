@@ -35,7 +35,7 @@ export default function Hero({ browse }) {
         <h1><span>{homeContent.heroLead}</span><span><em style={{ color: '#8A2A0B', fontStyle: 'normal' }}>{homeContent.heroBrand}</em>{homeContent.heroTail}</span></h1>
         <p>{homeContent.heroDescription}</p>
         <div className="actions">
-          <a className="button dark" href="#instructors" onClick={() => browse('')}>강사 찾기 <ArrowRight size={20} /></a>
+          <a className="button dark" href="#instructors" onClick={() => browse('')}>강사 프로필 <ArrowRight size={20} /></a>
           <a className="button light" href="#contact">문의하기</a>
         </div>
       </motion.div>
