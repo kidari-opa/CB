@@ -3,6 +3,8 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { defaultAboutContent } from './aboutContent'
 import { Reveal, useStill } from './ui'
 
+const removeDeletedFieldMention = value => value.replace(/[,，、]?\s*우리\s*가락\s*배우기(?:\s*\(민요\))?/gu, '')
+
 function Word({ progress, range, children }) {
   const color = useTransform(progress, range, ['#C9BFB6', '#2A1A10'])
   return <motion.span style={{ color }}>{children}</motion.span>
@@ -19,7 +21,7 @@ export default function About() {
   const still = useStill()
   const [content, setContent] = useState(defaultAboutContent)
   const { scrollYProgress } = useScroll({ target: text, offset: ['start .85', 'end .45'] })
-  useEffect(() => { fetch('/api/about-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.purpose) setContent({ ...defaultAboutContent, ...value, facts: value.facts?.length ? value.facts : defaultAboutContent.facts }) }).catch(() => {}) }, [])
+  useEffect(() => { fetch('/api/about-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.purpose) { const facts = value.facts?.length ? value.facts.map(fact => fact.label === '매칭 분야' ? { ...fact, description: removeDeletedFieldMention(fact.description || '') } : fact) : defaultAboutContent.facts; setContent({ ...defaultAboutContent, ...value, facts }) } }).catch(() => {}) }, [])
   const purpose = content.purpose
   const tokens = purpose.split(/(\s+)/)
   const wordCount = tokens.filter(token => /\S/.test(token)).length
