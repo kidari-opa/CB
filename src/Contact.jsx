@@ -102,7 +102,7 @@ export default function Contact({ kind, setKind, person, setPerson, request }) {
               <details><summary>수집·이용 내용 보기</summary>
                 <p>{member ? '수집 항목은 이름, 연락처, 문의 내용과 직접 적은 소속입니다. 정기클래스 회원 등록 상담과 회신에만 쓰고'
                   : '수집 항목은 기관명, 담당자명, 연락처, 문의 내용, 선택한 희망 강사·분야·대상입니다. 상담과 회신, 강사 매칭에만 쓰고'} 접수일부터 최대 90일 이내에 파기합니다. 동의하지 않을 수 있으나 온라인 문의는 어렵습니다. 자세한 내용은 <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에서 확인하세요.</p></details>
-              {chosen && <label className="check"><input id="inquiry-share" type="checkbox" name="share" value="yes" /><span><b>[선택]</b> {chosen.name} 강사가 직접 연락할 수 있도록 기관명, 담당자명, 연락처, 문의 내용을 강사에게 전달하는 데 동의합니다. 강사는 상담이 끝나면 정보를 파기하며, 동의하지 않으면 협회 담당자가 연락드립니다.</span></label>}
+              {chosen && <label className="check"><input id="inquiry-share" type="checkbox" name="share" value="yes" /><span><b>[선택]</b> {chosen.name} 강사가 직접 연락할 수 있도록 기관명, 담당자명, 연락처, 문의 내용을 강사의 이메일과 휴대폰 문자로 전달하는 데 동의합니다. 강사는 상담이 끝나면 정보를 파기하며, 동의하지 않으면 협회 담당자가 연락드립니다.</span></label>}
             </div>
             {ready === false && <p className="alert wide" role="status">지금은 온라인 접수를 준비하고 있어 문의를 보낼 수 없습니다.</p>}
             {error && <p className="alert wide" role="alert">{error}</p>}

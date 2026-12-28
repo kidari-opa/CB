@@ -23,7 +23,7 @@ async function readBody(request) {
   return body + decoder.decode()
 }
 
-export async function handleInquiry(request, env, deliver) {
+export async function handleInquiry(request, env, deliver, deliverSms) {
   const config = mailConfig(env)
   const ready = config?.options.port === 465
   if (request.method === 'GET') return Response.json({ ready }, { headers })
@@ -48,7 +48,9 @@ export async function handleInquiry(request, env, deliver) {
   try {
     const profiles = env.INSTRUCTORS_KV ? JSON.parse(await env.INSTRUCTORS_KV.get('instructors') || '[]') : []
     const settings = env.INSTRUCTORS_KV ? JSON.parse(await env.INSTRUCTORS_KV.get('contact_settings') || JSON.stringify({ matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' })) : { matchingEmail: env.CONTACT_TO || '', memberEmail: env.CONTACT_TO || '' }
-    await deliver(composeMessage(fields, { ...config, to: settings.matchingEmail?.length ? settings.matchingEmail : config.to, memberTo: settings.memberEmail?.length ? settings.memberEmail : config.to, instructorEmails: { ...config.instructorEmails, ...instructorEmailsFromProfiles(profiles) } }), config.options)
+    const message = composeMessage(fields, { ...config, to: settings.matchingEmail?.length ? settings.matchingEmail : config.to, memberTo: settings.memberEmail?.length ? settings.memberEmail : config.to, matchingPhone: settings.matchingPhone, memberPhone: settings.memberPhone, instructorEmails: { ...config.instructorEmails, ...instructorEmailsFromProfiles(profiles) }, instructorProfiles: Object.fromEntries(profiles.map(profile => [profile.id, { phone: profile.phone }])) })
+    await deliver(message, config.options)
+    if (config.sms && message.recipientPhone && deliverSms) await deliverSms({ to: message.recipientPhone, text: message.smsText }, config.sms).catch(() => {})
     return Response.json({ ok: true }, { headers })
   } catch {
     return empty(502)

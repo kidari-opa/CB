@@ -1,6 +1,8 @@
 import { audiences, fields as topics, instructors, sampleProfiles } from '../src/catalog.js'
 
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
+const mobilePattern = /^01[016789][ -]?\d{3,4}[ -]?\d{4}$/
+const senderPattern = /^\d{8,12}$/
 
 function parseInstructorEmails(value) {
   if (!value) return {}
@@ -68,6 +70,9 @@ export function mailConfig(env) {
   const port = gmail ? 465 : Number(env.SMTP_PORT || 465)
   return {
     to, cc, from, instructorEmails: parseInstructorEmails(env.INSTRUCTOR_EMAILS),
+    sms: env.SOLAPI_API_KEY && env.SOLAPI_API_SECRET && env.SOLAPI_SENDER && senderPattern.test(env.SOLAPI_SENDER.replace(/\D/g, ''))
+      ? { apiKey: env.SOLAPI_API_KEY, apiSecret: env.SOLAPI_API_SECRET, sender: env.SOLAPI_SENDER.replace(/\D/g, '') }
+      : null,
     options: {
       host: gmail ? 'smtp.gmail.com' : env.SMTP_HOST || 'smtp.daum.net', port,
       secure: port === 465, requireTLS: true, auth: { user, pass },
@@ -85,6 +90,8 @@ export function composeMessage(fields, config) {
     : undefined
   const recipient = value => Array.isArray(value) ? value.join(',') : value
   const to = member ? recipient(config.memberTo || config.to) : (instructorEmail || recipient(config.to))
+  const instructorProfile = !member && share && fields.instructorId ? config.instructorProfiles?.[fields.instructorId] : undefined
+  const recipientPhone = member ? config.memberPhone : (instructorProfile?.phone || config.matchingPhone)
   const copies = [instructorEmail ? undefined : config.cc]
     .filter(Boolean)
     .filter((email, index, list) => list.findIndex(item => item.toLowerCase() === email.toLowerCase()) === index)
@@ -93,6 +100,8 @@ export function composeMessage(fields, config) {
     from: { name: '충북여가문화협회', address: config.from },
     to,
     ...(cc && { cc }),
+    recipientPhone,
+    smsText: `[충북여가문화협회] ${member ? '정기클래스 회원' : '강사 매칭'} 문의가 접수되었습니다. 담당자: ${manager}, 연락처: ${phone}. 상세 내용은 이메일을 확인해 주세요.`,
     subject: member ? '[충북여가문화협회] 정기클래스 회원 등록 문의' : '[충북여가문화협회] 새로운 강사 매칭 문의',
     text: [
       ...(member
