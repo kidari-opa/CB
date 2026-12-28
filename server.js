@@ -13,7 +13,7 @@ app.use((_req, res, next) => {
   next()
 })
 app.all('/api/inquiry', express.json({ limit: '16kb' }), inquiry)
-app.all('/api/instructors', express.json({ limit: '256kb' }), adminRoute)
+app.all(['/api/instructors', '/api/faq-content'], express.json({ limit: '256kb' }), adminRoute)
 app.all('/api/admin/:action', express.json({ limit: '256kb' }), adminRoute)
 app.use('/api', (_req, res) => res.status(404).end())
 app.use((error, _req, res, _next) => {

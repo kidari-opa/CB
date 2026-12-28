@@ -424,6 +424,11 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 @media (max-width: 700px) { .admin-head-actions { width: 100%; } }
 
 .admin-history-list { display: grid; gap: 16px; }
+.admin-faq-list { display: grid; gap: 16px; }
+.admin-faq-item { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; }
+.admin-faq-item legend { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 19px; color: var(--ink); }
+.admin-faq-item label { display: grid; gap: 7px; color: var(--body); font-weight: 650; }
+.admin-faq-item .admin-remove-selected { margin: 0 0 0 16px; }
 .admin-history-list > h3 { font-size: 24px; }
 .admin-history-help { color: var(--body); font-size: 15px; }
 .admin-history-item { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding: 18px; border: 1px solid var(--line) !important; border-radius: 18px; }

@@ -2,9 +2,11 @@ import { createHmac, pbkdf2Sync, timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { instructors as fallback } from '../src/catalog.js'
+import { defaultFaqContent } from '../src/faqContent.js'
 
 const file = resolve('data/instructors.json')
 const settingsFile = resolve('data/contact-settings.json')
+const faqFile = resolve('data/faq-content.json')
 const cookie = 'cb_admin'
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
 const enc = value => Buffer.from(value).toString('base64url')
@@ -45,6 +47,9 @@ async function readData() { try { return JSON.parse(await readFile(file, 'utf8')
 async function writeData(list) { await mkdir(dirname(file), { recursive: true }); await writeFile(file, JSON.stringify(list, null, 2) + '\n') }
 async function readSettings(env = {}) { try { const value = JSON.parse(await readFile(settingsFile, 'utf8')); return { matchingEmail: contactEmails(value.matchingEmail, env.CONTACT_TO), memberEmail: contactEmails(value.memberEmail, env.CONTACT_TO) } } catch { return { matchingEmail: contactEmails('', env.CONTACT_TO), memberEmail: contactEmails('', env.CONTACT_TO) } } }
 async function writeSettings(settings) { await mkdir(dirname(settingsFile), { recursive: true }); await writeFile(settingsFile, JSON.stringify(settings, null, 2) + '\n') }
+function cleanFaq(list) { if (!Array.isArray(list) || list.length > 100) throw new Error('invalid'); return list.map((item, index) => { const text = (key, limit) => typeof item?.[key] === 'string' ? item[key].trim().slice(0, limit) : ''; const value = { id: text('id', 100) || `faq-${index + 1}`, question: text('question', 300), answer: text('answer', 3000) }; if (!value.question || !value.answer) throw new Error('invalid'); return value }) }
+async function readFaq(env = {}) { try { const value = env.INSTRUCTORS_KV ? await env.INSTRUCTORS_KV.get('faq_content') : await readFile(faqFile, 'utf8'); return cleanFaq(JSON.parse(value || JSON.stringify(defaultFaqContent))) } catch { return defaultFaqContent } }
+async function writeFaq(env = {}, list) { const value = cleanFaq(list); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('faq_content', JSON.stringify(value)); else { await mkdir(dirname(faqFile), { recursive: true }); await writeFile(faqFile, JSON.stringify(value, null, 2) + '\n') } return value }
 export async function getContactSettings(env = {}) { if (env.INSTRUCTORS_KV) { const value = JSON.parse(await env.INSTRUCTORS_KV.get('contact_settings') || '{}'); return { matchingEmail: contactEmails(value.matchingEmail, env.CONTACT_TO), memberEmail: contactEmails(value.memberEmail, env.CONTACT_TO) } } return readSettings(env) }
 export async function setContactSettings(env = {}, input) { const value = { matchingEmail: contactEmails(input?.matchingEmail), memberEmail: contactEmails(input?.memberEmail) }; if (!value.matchingEmail.length || !value.memberEmail.length || [...value.matchingEmail, ...value.memberEmail].some(email => !emailPattern.test(email))) throw new Error('invalid'); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('contact_settings', JSON.stringify(value)); else await writeSettings(value); return value }
 const publicProfile = ({ email, ...profile }) => profile
@@ -53,6 +58,7 @@ export async function getInstructorEmails(env = {}) { const list = await getInst
 export async function setInstructors(env = {}, list) { const value = clean(list); if (env.INSTRUCTORS_KV) await env.INSTRUCTORS_KV.put('instructors', JSON.stringify(value)); else await writeData(value); return value }
 export async function handleAdmin(req, env = {}) {
   const url = new URL(req.url); const path = url.pathname
+  if (path === '/api/faq-content' && req.method === 'GET') return Response.json(await readFaq(env), { headers: { 'Cache-Control': 'no-store' } })
   if (path === '/api/instructors' && req.method === 'GET') return Response.json((await getInstructors(env)).map(publicProfile), { headers: { 'Cache-Control': 'no-store' } })
   if (path === '/api/admin/login' && req.method === 'POST') {
     const body = await req.json().catch(() => ({}))
@@ -63,6 +69,8 @@ export async function handleAdmin(req, env = {}) {
   if (path === '/api/admin/instructors' && req.method === 'GET') { if (!valid(req, env)) return new Response('', { status: 401 }); return Response.json(await getInstructors(env), { headers: { 'Cache-Control': 'no-store' } }) }
   if (path === '/api/admin/settings' && req.method === 'GET') { if (!valid(req, env)) return new Response('', { status: 401 }); return Response.json(await getContactSettings(env), { headers: { 'Cache-Control': 'no-store' } }) }
   if (path === '/api/admin/settings' && req.method === 'PUT') { if (!valid(req, env)) return new Response('', { status: 401 }); try { return Response.json(await setContactSettings(env, await req.json())) } catch { return new Response('', { status: 400 }) } }
+  if (path === '/api/admin/faq-content' && req.method === 'GET') { if (!valid(req, env)) return new Response('', { status: 401 }); return Response.json(await readFaq(env), { headers: { 'Cache-Control': 'no-store' } }) }
+  if (path === '/api/admin/faq-content' && req.method === 'PUT') { if (!valid(req, env)) return new Response('', { status: 401 }); try { return Response.json(await writeFaq(env, await req.json())) } catch { return new Response('', { status: 400 }) } }
   if (path === '/api/admin/instructors' && req.method === 'PUT') {
     if (!valid(req, env)) return new Response('', { status: 401 })
     const body = await req.json().catch(() => null); if (!body) return new Response('', { status: 400 })
