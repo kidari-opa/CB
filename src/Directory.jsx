@@ -80,7 +80,6 @@ export default function Directory({ field, setField, choose }) {
           </motion.li>)}
         </AnimatePresence>
       </ul> : <div className="empty"><p>조건에 맞는 강사가 없습니다.</p><button type="button" className="button outline" onClick={reset}>조건 초기화</button></div>}
-      {sampleProfiles && <p className="note">프로필은 화면 구성을 보여드리기 위한 예시입니다. 실제 배정 강사는 상담을 통해 안내합니다.</p>}
     </div>
     {open && <Profile person={open} onClose={() => setOpen(null)} choose={id => { setOpen(null); choose(id) }} />}
   </section>
