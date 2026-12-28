@@ -5,6 +5,11 @@ import { audiences, fields, instructors, sampleProfiles } from './catalog'
 import { Modal, Reveal } from './ui'
 
 const categoriesOf = person => person.categories?.length ? person.categories : person.category ? [person.category] : []
+const removedProfileFields = new Set(['우리가락 배우기(민요)', '우리가락 배우기'])
+const filterInstructorFields = people => people.map(person => {
+  const categories = categoriesOf(person).filter(category => !removedProfileFields.has(category))
+  return { ...person, categories, category: categories[0] || '' }
+})
 
 function Profile({ person, onClose, choose }) {
   return <Modal label={`${person.name} 강사 프로필`} className="profile" onClose={onClose}>
@@ -36,7 +41,7 @@ export default function Directory({ field, setField, choose }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(null)
   const [people, setPeople] = useState(instructors)
-  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : null).then(value => { if (Array.isArray(value)) setPeople(value) }).catch(() => {}) }, [])
+  useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : null).then(value => { if (Array.isArray(value)) setPeople(filterInstructorFields(value)) }).catch(() => {}) }, [])
   const availableCategories = useMemo(() => [...new Set(people.flatMap(categoriesOf))], [people])
   const count = name => people.filter(p => !name || categoriesOf(p).includes(name)).length
   const availableAudiences = useMemo(() => [...new Set([...audiences, ...people.flatMap(p => p.audience || [])])], [people])
