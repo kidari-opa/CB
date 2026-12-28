@@ -10,7 +10,7 @@ function Profile({ person, onClose, choose }) {
   return <Modal label={`${person.name} 강사 프로필`} className="profile" onClose={onClose}>
     <div className="profile-art"><img src={person.photo} alt={person.name + ' 강사' + (sampleProfiles ? ' 예시 사진' : '')} /></div>
     <div className="profile-text">
-      <span className="field">{categoriesOf(person).join(' · ')}{sampleProfiles && ' · 예시 프로필'}</span>
+      <span className="field">{categoriesOf(person).join(' · ')}</span>
       <h2>{person.name} <small>강사</small></h2>
       <p className="profile-title">{person.title}</p>
       <p>{person.description}</p>
