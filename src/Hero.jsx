@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { mergeFields } from './catalog'
-import { defaultHomeFields } from './homeFields'
+import { defaultHomeFields, filterHomeFields } from './homeFields'
 import { defaultHomeContent } from './homeContent'
 import { useStill } from './ui'
 
@@ -19,7 +19,7 @@ function Arch({ field, index, scrollY, browse }) {
 export default function Hero({ browse }) {
   const still = useStill()
   const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields), [homeContent, setHomeContent] = useState(defaultHomeContent)
-  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields'), fetch('/api/home-content')]).then(async ([instructorsResponse, fieldsResponse, contentResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); if (Array.isArray(fieldsValue) && fieldsValue.length) setHomeFields(fieldsValue); if (contentResponse.ok) contentResponse.json().then(value => setHomeContent({ ...defaultHomeContent, ...value })) }).catch(() => {}) }, [])
+  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields'), fetch('/api/home-content')]).then(async ([instructorsResponse, fieldsResponse, contentResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); const visibleFields = filterHomeFields(fieldsValue); if (visibleFields.length) setHomeFields(visibleFields); if (contentResponse.ok) contentResponse.json().then(value => setHomeContent({ ...defaultHomeContent, ...value })) }).catch(() => {}) }, [])
   const allFields = homeFields.length ? homeFields : mergeFields(people)
   const { scrollY } = useScroll()
   const scale = useTransform(scrollY, [0, 900], [1, .88])

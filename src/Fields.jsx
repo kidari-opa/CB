@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
 import { mergeFields } from './catalog'
-import { defaultHomeFields } from './homeFields'
+import { defaultHomeFields, filterHomeFields } from './homeFields'
 import { Reveal } from './ui'
 
 export default function Fields({ browse }) {
   const [active, setActive] = useState(0)
   const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields)
-  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields')]).then(async ([instructorsResponse, fieldsResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); if (Array.isArray(fieldsValue) && fieldsValue.length) setHomeFields(fieldsValue) }).catch(() => {}) }, [])
+  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields')]).then(async ([instructorsResponse, fieldsResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); const visibleFields = filterHomeFields(fieldsValue); if (visibleFields.length) setHomeFields(visibleFields) }).catch(() => {}) }, [])
   const allFields = homeFields.length ? homeFields : mergeFields(people)
   const field = allFields[active] || allFields[0]
   return <section id="fields" className="fields wrap">
