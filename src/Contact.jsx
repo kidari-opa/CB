@@ -80,8 +80,8 @@ export default function Contact({ kind, setKind, person, setPerson, request }) {
             <label>{member ? '이름' : '담당자명'} <em>필수</em>
               <input id="inquiry-manager" name="manager" required maxLength={40} autoComplete="name" placeholder="성함" pattern=".*\S.*" /></label>
             <label>연락처 <em>필수</em>
-              <input id="inquiry-phone" name="phone" type="tel" required maxLength={16} autoComplete="tel" placeholder="연락받을 전화번호"
-                pattern="0[0-9]{1,2}[\- ]?[0-9]{3,4}[\- ]?[0-9]{4}" title="지역번호를 포함한 전화번호를 입력해 주세요" /></label>
+              <input id="inquiry-phone" name="phone" type="tel" required maxLength={16} autoComplete="tel" placeholder="010-1111-2222 또는 01011112222"
+                pattern="0[0-9]{1,2}[\- ]?[0-9]{3,4}[\- ]?[0-9]{4}" title="010-1111-2222 또는 01011112222 형식으로 입력해 주세요" /></label>
             {member && <label className="wide">소속
               <input id="inquiry-group" name="organization" maxLength={80} autoComplete="organization" placeholder="강사로 활동 중이거나 소속 기관이 있으면 적어 주세요" /></label>}
             {!member && <><label>희망 강사
