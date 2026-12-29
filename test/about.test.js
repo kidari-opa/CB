@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { associationUpdate, defaultAboutContent, defaultStory, readActivityGuide } from '../src/aboutContent.js'
+import { associationUpdate, defaultAboutContent, defaultStory, readActivityGuide, readStory } from '../src/aboutContent.js'
 import { defaultClassContent } from '../src/classContent.js'
 import { handleAdmin } from '../worker/admin.js'
 import { serveAboutAudio } from '../worker/aboutAudio.js'
@@ -100,4 +100,11 @@ test('the association history gives 2026 activities a clear class breakdown', ()
   assert.match(latest.description, /레저 아카데미\(4회기\)/)
   assert.match(defaultAboutContent.facts[2].description, /정기클래스 7회/)
   assert.match(defaultClassContent.recruitParagraphs[0], /특별클래스와 전문클래스도 각각 한 번씩/)
+})
+
+test('additional association history entries survive content normalization', () => {
+  const extra = { date: '2027년', title: '새로운 연혁', event: '새로운 활동', description: '새로운 활동 내용' }
+  const story = readStory({ ...defaultStory, milestones: [...defaultStory.milestones, extra] })
+  assert.equal(story.milestones.length, defaultStory.milestones.length + 1)
+  assert.deepEqual(story.milestones.at(-1), extra)
 })

@@ -84,18 +84,20 @@ export const defaultStory = {
 // 이전 저장본에 없는 항목만 기본 문안으로 채우고 허용된 텍스트만 내보냅니다.
 export function readStory(value) {
   const text = (input, fallback, limit) => typeof input === 'string' && input.trim() ? input.slice(0, limit) : fallback
+  const readMilestone = (entry, fallback) => ({
+    date: text(entry?.date, fallback.date, 50),
+    title: text(entry?.title, fallback.title, 200),
+    event: text(entry?.event, fallback.event, 200),
+    description: text(entry?.description, fallback.description, 3000),
+  })
+  const milestones = defaultStory.milestones.map((item, index) => readMilestone(value?.milestones?.[index], item))
+  const extraMilestones = Array.isArray(value?.milestones) && value.milestones.length > defaultStory.milestones.length
+    ? value.milestones.slice(defaultStory.milestones.length).map(entry => readMilestone(entry, { date: '', title: '', event: '', description: '' }))
+    : []
   return {
     slogan: text(value?.slogan, defaultStory.slogan, 200),
     introduction: text(value?.introduction, defaultStory.introduction, 5000),
-    milestones: defaultStory.milestones.map((item, index) => {
-      const entry = value?.milestones?.[index]
-      return {
-        date: text(entry?.date, item.date, 50),
-        title: text(entry?.title, item.title, 200),
-        event: text(entry?.event, item.event, 200),
-        description: text(entry?.description, item.description, 3000),
-      }
-    }),
+    milestones: [...milestones, ...extraMilestones],
     invitationTitle: text(value?.invitationTitle, defaultStory.invitationTitle, 200),
     invitation: text(value?.invitation, defaultStory.invitation, 3000),
     motto: text(value?.motto, defaultStory.motto, 500),

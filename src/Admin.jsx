@@ -24,11 +24,12 @@ function AboutSettings({ content, setContent, onSave, message }) {
   const story = content.story || defaultStory
   const update = (key, value) => setContent({ ...content, story: { ...story, [key]: value } })
   const updateMilestone = (index, key, value) => update('milestones', story.milestones.map((entry, i) => i === index ? { ...entry, [key]: value } : entry))
+  const addMilestone = () => update('milestones', [...story.milestones, { date: '', title: '', event: '', description: '' }])
   const paragraph = (label, key, rows) => <label className="admin-wide"><span>{label}</span>
     <textarea rows={rows} value={story[key]} onChange={event => update(key, event.target.value)} /></label>
 
   return <section className="admin-editor admin-about-settings">
-    <div className="admin-editor-head"><div><span className="field">사이트 콘텐츠</span><h2>협회 소개 수정</h2></div></div>
+    <div className="admin-editor-head"><div><span className="field">사이트 콘텐츠</span><h2>협회 소개 수정</h2></div><button type="button" className="button outline small" onClick={addMilestone}><Plus size={17} /> 연혁 추가</button></div>
     <p>소개글과 연혁, 맺음말을 수정할 수 있습니다. 빈 줄을 넣으면 문단이 나뉩니다. 소개글에서 비워 둔 항목에는 기본 문구가 표시됩니다.</p>
     <div className="admin-form">
       {paragraph('슬로건', 'slogan', 2)}
