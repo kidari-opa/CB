@@ -37,8 +37,8 @@ test('each public page renders only its own sections, in order', async () => {
       if (path === '/about/') {
         assert.match(html, /<audio [^>]*src="\/audio\/together\.mp3"/)
         assert.doesNotMatch(html, /autoplay/i)
-        assert.match(html, /2014년 1월[\s\S]+2018년[\s\S]+2023년/)
-        assert.match(html, /여러분과 함께 만들어 갈 내일[\s\S]+href="\/classes\/">정기클래스 둘러보기/)
+        assert.match(html, /2013년[\s\S]+2018년[\s\S]+2023년[\s\S]+2026년/)
+        assert.match(html, /앞으로의 10년, 여러분과 함께[\s\S]+href="\/classes\/">정기클래스 둘러보기/)
         assert.doesNotMatch(html, /<dt>매칭 분야|<dt>참여 대상|정기클래스 회원 모집/)
       } else assert.doesNotMatch(html, /<audio\b/)
       assert.match(html, /href="\/admin"/)

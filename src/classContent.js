@@ -1,7 +1,7 @@
 export const defaultClassContent = {
   recruitTitle: '2027년 정기클래스\n회원을 모집합니다',
   recruitParagraphs: [
-    '협회는 2026년에 건강체조, 치매예방 레크리에이션, 실버인지미술, 뮤직테라피 등 정기클래스를 일곱 번 열었습니다. 2027년에도 현장에서 바로 활용할 수 있는 프로그램으로 수업을 이어갑니다.',
+    '협회는 2026년에 건강체조, 치매예방 레크리에이션, 실버인지 미술, 힐링 뮤직 테라피 등 정기클래스를 일곱 번 열고, 특별클래스와 전문클래스도 각각 한 번씩 운영했습니다. 2027년에도 현장에서 바로 활용할 수 있는 프로그램으로 수업을 이어갑니다.',
     '회원으로 등록하면 저렴한 비용으로 수업을 듣고 강의 실력을 키울 수 있습니다. 사회복지 강사로 성장하고 싶은 분에게도 좋은 기회입니다.',
   ],
   recruitButton: '회원 등록 문의하기',
@@ -23,9 +23,9 @@ export const defaultClassContent = {
     { id: '6', photo: '/photos/class-6.webp', month: '6월', title: '시니어운동 지도자 실무특강', text: '어르신 맞춤형 수업 노하우와 체어댄스·밴드체조·레크리에이션 실습. 현장에 바로 쓰는 프로그램 구성을 다뤘습니다.', date: '6월 15일(월) 오후 7시', teacher: '이희숙 이사', role: '서울 코리아노블라인댄스협회 성북지부장' },
     { id: '7', month: '7월', photo: '/photos/class-3.webp', title: '여름 휴강', text: '무더운 여름, 재충전의 시간을 가졌습니다.', date: '', teacher: '', role: '', rest: true },
     { id: '8', month: '8월', photo: '/photos/class-3.webp', title: '여름 휴강', text: '무더운 여름, 재충전의 시간을 가졌습니다.', date: '', teacher: '', role: '', rest: true },
-    { id: '9', photo: '/photos/class-9.webp', month: '9월', title: '어르신을 위한 실버인지미술', text: '오감을 자극하는 미술 활동으로 기억력과 소근육을 쓰고, 협동 작품을 만들며 교류했습니다.', date: '9월 21일(월) 오후 7시', teacher: '윤숙진 강사', role: '실버인지미술' },
+    { id: '9', photo: '/photos/class-9.webp', month: '9월', title: '어르신을 위한 실버인지 미술', text: '오감을 자극하는 미술 활동으로 기억력과 소근육을 쓰고, 협동 작품을 만들며 교류했습니다.', date: '9월 21일(월) 오후 7시', teacher: '윤숙진 강사', role: '실버인지 미술' },
     { id: '10', photo: '/photos/class-10.webp', month: '10월', title: '시니어 레크리에이션 스킬', text: '누구나 쉽게 따라 하고 현장에서 바로 활용하는 소통과 즐거움의 기술. 분위기를 바꾸는 진행법을 익혔습니다.', date: '10월 19일(월) 오후 7시', teacher: '위수복 강사', role: '피움스토리 시니어 강사' },
-    { id: '11', photo: '/photos/class-11.webp', month: '11월', title: '힐링 뮤직테라피', text: '타악기와 컵타 연주로 리듬을 나누며 스트레스를 풀고, 음악으로 소통하는 시간을 가졌습니다.', date: '11월 16일(월) 오후 7시', teacher: '최상은 이사', role: '충북여가문화협회 · 여가문화연구소 수석강사' },
+    { id: '11', photo: '/photos/class-11.webp', month: '11월', title: '힐링 뮤직 테라피', text: '타악기와 컵타 연주로 리듬을 나누며 스트레스를 풀고, 음악으로 소통하는 시간을 가졌습니다.', date: '11월 16일(월) 오후 7시', teacher: '최상은 이사', role: '충북여가문화협회 · 여가문화연구소 수석강사' },
     { id: '12', photo: '/photos/class-3.webp', month: '12월', title: '2026년 정기클래스 마무리', text: '한 해의 수업을 돌아보고 다음 정기클래스를 준비했습니다.', date: '', teacher: '', role: '' },
   ],
   nextTitle: '다음 수업은 회원으로 함께하세요',

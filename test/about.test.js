@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { associationUpdate, defaultAboutContent, defaultStory, readActivityGuide } from '../src/aboutContent.js'
+import { defaultClassContent } from '../src/classContent.js'
 import { handleAdmin } from '../worker/admin.js'
 import { serveAboutAudio } from '../worker/aboutAudio.js'
 
@@ -87,4 +88,16 @@ test('the public guide clarifies legacy copy while preserving saved and custom t
   membership.description = '정확한 일정은 문의해 주세요.'
   assert.deepEqual(readActivityGuide(content).audience, audience)
   assert.deepEqual(readActivityGuide(content).membership, membership)
+})
+
+test('the association history gives 2026 activities a clear class breakdown', () => {
+  assert.equal(defaultStory.milestones.length, 10)
+  const latest = defaultStory.milestones.at(-1)
+  assert.equal(latest.date, '2026년')
+  assert.equal(latest.event, '정기·특별·전문클래스 총 9회 운영')
+  for (const title of ['신나는 건강체조', '바른자세, 평생건강', '치매예방 레크리에이션', '시니어운동 지도자 실무특강', '어르신을 위한 실버인지 미술', '시니어 레크리에이션 스킬', '힐링 뮤직 테라피']) assert.match(latest.description, new RegExp(title))
+  assert.match(latest.description, /AI 첫걸음, 두려움 없이 시작하기/)
+  assert.match(latest.description, /레저 아카데미\(4회기\)/)
+  assert.match(defaultAboutContent.facts[2].description, /정기클래스 7회/)
+  assert.match(defaultClassContent.recruitParagraphs[0], /특별클래스와 전문클래스도 각각 한 번씩/)
 })
