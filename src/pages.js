@@ -3,7 +3,7 @@ export const pages = [
   { id: 'home', path: '/', label: '홈', sections: ['home'] },
   {
     id: 'about', path: '/about/', label: '협회 소개', sections: ['about'],
-    description: '충북여가문화협회의 설립 목적과 교육 분야, 참여 대상, 정기클래스 활동을 소개합니다.',
+    description: '2014년부터 이어 온 충북여가문화협회의 발자취와 여가·문화·건강 교육 활동을 소개합니다. ‘함께하는 우리’를 들어 보세요.',
   },
   {
     id: 'classes', path: '/classes/', label: '정기클래스', sections: ['classes'],

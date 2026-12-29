@@ -1,41 +1,79 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { defaultAboutContent } from './aboutContent'
+import { Plus } from 'lucide-react'
+import { defaultAboutContent, readStory } from './aboutContent'
+import AboutPlayer from './AboutPlayer'
 import { Reveal, useStill } from './ui'
 
 const removeDeletedFieldMention = value => value.replace(/[,，、]?\s*우리\s*가락\s*배우기(?:\s*\(민요\))?/gu, '')
 
-function Word({ progress, range, children }) {
-  const color = useTransform(progress, range, ['#796B60', '#2A1A10'])
-  return <motion.span style={{ color }}>{children}</motion.span>
+function AboutPhoto() {
+  const ref = useRef(null)
+  const still = useStill()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const scale = useTransform(scrollYProgress, [0, 1], [1.14, 1])
+  return <div ref={ref} className="about-photo">
+    <div><motion.img src="/photos/about.webp" alt="꽃꽂이 수업에서 강사와 어르신이 함께 웃는 모습" style={still ? undefined : { scale }} /></div>
+  </div>
 }
 
-// 스크롤에 맞춰 사진이 아치 안에서 천천히 움직입니다.
-function AboutPhoto({ progress, still }) {
-  const scale = useTransform(progress, [0, 1], [1.22, 1])
-  return <div className="about-photo"><motion.img src="/photos/about.webp" alt="꽃꽂이 수업에서 강사와 어르신이 함께 웃는 모습" loading="lazy" style={still ? undefined : { scale }} /></div>
+function Paragraphs({ text }) {
+  return text.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
+}
+
+function ActivityInfo({ purpose, facts }) {
+  return <details className="about-info">
+    <summary>협회 활동 안내 <Plus size={24} aria-hidden="true" /></summary>
+    <p>{purpose}</p>
+    <dl className="facts">{facts.map((fact, index) => <div key={index}>
+      <dt>{fact.label}</dt>
+      <dd><b>{fact.headline}</b>{fact.label === '매칭 분야' ? removeDeletedFieldMention(fact.description) : fact.description}</dd>
+    </div>)}</dl>
+  </details>
 }
 
 export default function About() {
-  const text = useRef(null)
-  const still = useStill()
   const [content, setContent] = useState(defaultAboutContent)
-  const { scrollYProgress } = useScroll({ target: text, offset: ['start .85', 'end .45'] })
-  useEffect(() => { fetch('/api/about-content').then(response => response.ok ? response.json() : null).then(value => { if (value?.purpose) { const facts = value.facts?.length ? value.facts.map(fact => fact.label === '매칭 분야' ? { ...fact, description: removeDeletedFieldMention(fact.description || '') } : fact) : defaultAboutContent.facts; setContent({ ...defaultAboutContent, ...value, facts }) } }).catch(() => {}) }, [])
-  const purpose = content.purpose
-  const tokens = purpose.split(/(\s+)/)
-  const wordCount = tokens.filter(token => /\S/.test(token)).length
-  let wordIndex = 0
+  useEffect(() => {
+    fetch('/api/about-content').then(response => response.ok ? response.json() : null).then(value => {
+      if (value?.purpose && Array.isArray(value.facts) && value.facts.length === 3) setContent(value)
+    }).catch(() => {})
+  }, [])
+  const story = readStory(content.story)
   return <section id="about" className="about">
     <div className="wrap">
-      <Reveal as="h1" className="lead-title">협회 소개</Reveal>
       <div className="about-grid">
-        <p className="words" ref={text}>
-          {still ? purpose : tokens.map((token, i) => /\s+/.test(token) ? token : <Word key={i} progress={scrollYProgress} range={[wordIndex++ / wordCount, wordIndex / wordCount]}>{token}</Word>)}
-        </p>
-        <AboutPhoto progress={scrollYProgress} still={still} />
+        <div>
+          <h1 className="lead-title">충북여가문화협회 소개</h1>
+          <p className="about-slogan">{story.slogan}</p>
+          <AboutPlayer />
+          <div className="about-prose"><Paragraphs text={story.introduction} /></div>
+        </div>
+        <AboutPhoto />
       </div>
-      <dl className="facts">{content.facts.map((fact, index) => <Reveal key={index} delay={index * .08}><dt>{fact.label}</dt><dd><b>{fact.headline}</b>{fact.description}</dd></Reveal>)}</dl>
+      <ol className="about-history" aria-label="협회 연혁">
+        {story.milestones.map((entry, index) => <Reveal as="li" key={index}>
+          <strong className="history-date">{entry.date}</strong>
+          <div className="about-prose">
+            <h2>{entry.title}</h2>
+            <strong className="history-event">{entry.event}</strong>
+            <Paragraphs text={entry.description} />
+          </div>
+        </Reveal>)}
+      </ol>
+      <ActivityInfo purpose={content.purpose} facts={content.facts} />
+    </div>
+    <div className="invitation">
+      <div className="wrap">
+        <div className="about-prose">
+          <h2>{story.invitationTitle}</h2>
+          <Paragraphs text={story.invitation} />
+        </div>
+        <div>
+          <strong>{story.motto}</strong>
+          <p>{story.thanks}</p>
+        </div>
+      </div>
     </div>
   </section>
 }

@@ -26,6 +26,12 @@ test('each public page renders only its own sections, in order', async () => {
       const html = render(page)
       assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]), ids)
       assert.equal(html.match(/<h1\b/g)?.length, 1)
+      if (path === '/about/') {
+        assert.match(html, /<audio [^>]*src="\/audio\/together\.mp3"/)
+        assert.doesNotMatch(html, /autoplay/i)
+        assert.match(html, /2014년 1월[\s\S]+2018년[\s\S]+2023년/)
+        assert.match(html, /여러분과 함께 만들어 갈 내일/)
+      } else assert.doesNotMatch(html, /<audio\b/)
       assert.match(html, /href="\/admin"/)
       assert.match(html, /href="\/privacy.html"/)
       for (const [, hash] of html.matchAll(/href="#([^"]+)"/g)) {

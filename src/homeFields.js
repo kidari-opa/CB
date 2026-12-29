@@ -1,4 +1,4 @@
-import { fields } from './catalog'
+import { fields } from './catalog.js'
 
 const removedHomeFieldNames = new Set(['우리가락 배우기(민요)', '우리가락 배우기'])
 

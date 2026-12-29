@@ -100,16 +100,68 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .arcade a:hover .plinth svg { transform: translate(3px, -3px); }
 
 /* 협회 소개 */
-.about { padding-block: clamp(112px, 10vw, 150px) clamp(80px, 9vw, 130px); }
-.lead-title { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -.03em; margin-bottom: 26px; }
-.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: clamp(32px, 7vw, 110px); align-items: end; }
-.words { color: var(--ink); font-size: clamp(27px, 3.5vw, 50px); font-weight: 700; line-height: 1.42; letter-spacing: -.04em; white-space: pre-wrap; }
-.about-photo { aspect-ratio: 1 / 1.08; overflow: hidden; border-radius: 999px 999px 32px 32px; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: clamp(56px, 7vw, 100px); }
-.facts > div { padding-top: 22px; border-top: 2px solid var(--ink); }
+.about { padding-top: clamp(112px, 10vw, 150px); }
+.about-grid { display: grid; grid-template-columns: 1.47fr 1fr; gap: clamp(38px, 7vw, 104px); align-items: center; }
+.lead-title { display: flex; align-items: center; gap: 10px; font-size: clamp(18px, 1.45vw, 21px); color: var(--brown); letter-spacing: -.025em; }
+.lead-title::before { content: ""; width: 20px; height: 12px; border: 5px solid var(--gold); border-bottom: 0; border-radius: 20px 20px 0 0; }
+.about-slogan { margin-block: 20px 28px; font-size: clamp(34px, 4.12vw, 58px); font-weight: 760; line-height: 1.22; letter-spacing: -.05em; color: var(--ink); white-space: pre-line; text-wrap: balance; }
+.about-photo { position: relative; aspect-ratio: 1 / 1.14; isolation: isolate; border-radius: 50% 50% 28px 28px / 44% 44% 28px 28px; }
+.about-photo::before { content: ""; position: absolute; z-index: -1; inset: -15px -15px auto; height: 57%; border: 3px solid var(--gold); border-bottom: none; border-radius: 100vw 100vw 0 0; }
+.about-photo > div { height: 100%; overflow: hidden; border-radius: inherit; }
+.about-prose p, .about-info > p, .invitation p { white-space: pre-line; font-size: clamp(17px, 1.38vw, 20px); line-height: 1.8; }
+.about-prose p + p { margin-top: 12px; }
+.about-prose h2 { font-size: clamp(25px, 2.45vw, 36px); line-height: 1.35; }
+.about-player { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; width: min(100%, 570px); margin-bottom: 30px; padding: 15px 22px 15px 16px; border-radius: 22px; background: var(--ink); color: white; }
+.about-player audio[controls] { width: 100%; }
+.track-play { flex: none; display: grid; place-items: center; width: 52px; height: 52px; background: var(--honey); color: var(--ink); border-radius: 50%; transition: background .2s; }
+.track-play:hover { background: #FFE098; }
+.track-play .lucide-play { margin-left: 3px; }
+.track-progress { flex: 1; }
+.track-progress > div, .track-volume { display: flex; align-items: center; }
+.track-progress > div { justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
+.track-progress strong { font-size: 17px; font-weight: 670; }
+.track-progress span { color: #E4DAD1; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.about-player input[type=range] { display: block; width: 100%; height: 24px; margin: 0; accent-color: var(--honey); cursor: pointer; }
+.track-volume .icon-button:hover { background: rgb(255 255 255 / 12%); }
+.track-volume input[type=range] { width: 72px; }
+.about-player p { flex-basis: 100%; font-size: 15px; color: white; }
+.about-player a { color: var(--honey); text-decoration: underline; }
+
+.about-history { margin-top: clamp(58px, 7vw, 96px); border-top: 2px solid var(--ink); }
+.about-history li { display: grid; grid-template-columns: 27% 1fr; padding-block: clamp(38px, 4.2vw, 60px); border-bottom: 1px solid var(--line); }
+.history-date { font-size: clamp(26px, 2.6vw, 38px); letter-spacing: -.045em; color: var(--rust); line-height: 1.25; }
+.about-history .about-prose { position: relative; padding-left: clamp(26px, 3vw, 46px); max-width: 840px; border-left: 2px solid #F4D995; }
+.about-history .about-prose::before { content: ""; position: absolute; left: -8px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); }
+.history-event { display: block; margin: 8px 0 18px; color: var(--brown); font-weight: 650; font-size: clamp(17px, 1.45vw, 21px); }
+.about-info { margin-bottom: clamp(54px, 6vw, 90px); border-bottom: 1px solid var(--line); }
+.about-info summary { display: flex; align-items: center; justify-content: space-between; padding-block: 24px; font-size: 21px; font-weight: 680; cursor: pointer; list-style: none; }
+.about-info summary::-webkit-details-marker { display: none; }
+.about-info[open] svg { transform: rotate(45deg); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-block: 32px 44px; }
+.facts > div { padding-top: 18px; border-top: 2px solid var(--ink); }
 .facts dt { font-weight: 600; color: var(--body); }
-.facts dd { color: var(--body); }
-.facts b { display: block; margin: 4px 0 10px; color: var(--ink); font-size: clamp(27px, 2.6vw, 38px); letter-spacing: -.04em; line-height: 1.25; }
+.facts dd { color: var(--body); white-space: pre-line; }
+.facts b { display: block; margin: 4px 0 10px; color: var(--ink); font-size: clamp(25px, 2.2vw, 34px); letter-spacing: -.04em; line-height: 1.3; }
+.invitation { background: #FFF5DA; padding-block: clamp(54px, 6.5vw, 90px); }
+.invitation .wrap { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(36px, 8vw, 120px); }
+.invitation h2 { margin-bottom: 20px; }
+.invitation strong { display: block; white-space: pre-line; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.42; letter-spacing: -.04em; color: var(--brown); margin-bottom: 16px; }
+@media (max-width: 980px) {
+  .track-volume input[type=range] { display: none; }
+  .about-player { gap: 10px; padding: 12px; }
+  .about-grid { gap: 42px; }
+}
+@media (max-width: 760px) {
+  .about-grid, .invitation .wrap, .facts, .about-history li { grid-template-columns: minmax(0, 1fr); }
+  .about-history li { gap: 18px; }
+  .about-history .about-prose { padding-left: 18px; }
+  .about-slogan { font-size: clamp(26px, 7.6vw, 42px); margin-block: 16px 24px; }
+  .about-photo { width: min(360px, 84%); justify-self: center; }
+  .about-player { margin-bottom: 24px; gap: 8px; padding-right: 6px; }
+  .track-play { width: 46px; height: 46px; }
+  .track-progress strong { font-size: 16px; }
+  .track-progress span { font-size: 13px; }
+}
 
 /* 정기클래스 */
 .classes { background: var(--ink); color: #fff; }
@@ -298,7 +350,6 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 }
 @media (max-width: 860px) {
   .fields-grid, .faq, .contact-grid, .recruit { grid-template-columns: minmax(0, 1fr); }
-  .about-grid { grid-template-columns: minmax(0, 1fr) 230px; }
   .stage { display: none; }
   .inline-arch { display: flex; width: min(270px, 78%); height: 310px; margin: 6px 0 22px; overflow: hidden; }
   .contact-intro { position: static; }
@@ -308,8 +359,6 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
   .plinth { min-height: 133px; padding-top: 13px; padding-inline: 18px 14px; font-size: 16.5px; }
 }
 @media (max-width: 700px) {
-  .about-grid, .facts { grid-template-columns: minmax(0, 1fr); } .facts { gap: 30px; }
-  .about-photo { width: min(300px, 76%); }
   .steps ol { grid-template-columns: minmax(0, 1fr); gap: 44px; } .step-arch { max-width: 330px; }
 }
 @media (max-width: 640px) {
@@ -432,6 +481,9 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 .admin-subtitles small { color: #9a8d83; font-weight: 450; }
 @media (max-width: 700px) { .admin-head-actions { width: 100%; } }
 
+.admin-about-settings > p { margin-bottom: 24px; }
+.admin-form .admin-about-fact { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+.admin-about-fact legend { padding-right: 12px; color: var(--ink); font-size: 20px; }
 .admin-history-list { display: grid; gap: 16px; }
 .admin-faq-list { display: grid; gap: 16px; }
 .admin-faq-item { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; }

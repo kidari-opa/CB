@@ -1,6 +1,7 @@
 import { LogLevel, WorkerMailer } from 'worker-mailer'
 import { handleInquiry } from './inquiry.js'
 import { handleAdmin } from './admin.js'
+import { serveAboutAudio } from './aboutAudio.js'
 
 async function deliver(message, options) {
   // Use implicit TLS. Never send credentials over a plaintext socket.
@@ -34,6 +35,7 @@ async function deliverSms(message, options) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
+    if (path === '/audio/together.mp3') return serveAboutAudio(request, env.ASSETS)
     if (path === '/api/inquiry') return handleInquiry(request, env, deliver, deliverSms)
     if (path === '/api/instructors' || path === '/api/home-fields' || path === '/api/home-content' || path === '/api/about-content' || path === '/api/privacy-content' || path === '/api/class-content' || path === '/api/faq-content' || path.startsWith('/api/admin/')) {
       const response = await handleAdmin(request, env)

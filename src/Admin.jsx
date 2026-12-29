@@ -3,7 +3,7 @@ import { ArrowLeft, Check, ImagePlus, LogOut, Mail, Plus, Save, Trash2, Upload }
 import { audiences, fields } from './catalog'
 import { defaultHomeFields } from './homeFields'
 import { defaultHomeContent } from './homeContent'
-import { defaultAboutContent } from './aboutContent'
+import { defaultAboutContent, defaultStory } from './aboutContent'
 import { defaultClassContent } from './classContent'
 import { defaultPrivacyContent } from './privacyContent'
 import { defaultFaqContent } from './faqContent'
@@ -20,7 +20,45 @@ function CustomOptionAdder({ label, placeholder, onAdd }) { const [value, setVal
 function RemoveSelected({ label, values, onChange }) { return <button type="button" className="admin-remove-selected" disabled={!values.length} onClick={() => onChange([])}>선택된 {label} 삭제</button> }
 function ProgramPicker({ value, onChange, extraOptions = [] }) { const options = useMemo(() => [...new Set([...fields.flatMap(field => field.programs), ...extraOptions, ...value])], [extraOptions, value]); return <fieldset className="admin-wide admin-programs"><legend>진행 프로그램 <small>목록에서 선택하거나 아래에서 직접 추가하세요</small></legend><div>{options.map(program => <label key={program}><input type="checkbox" checked={value.includes(program)} onChange={e => onChange(e.target.checked ? [...value, program] : value.filter(item => item !== program))} /><span><Check size={15} />{program}</span></label>)}</div><CustomOptionAdder label="새 진행 프로그램" placeholder="새 진행 프로그램 입력" onAdd={program => onChange(value.includes(program) ? value : [...value, program])} /><RemoveSelected label="진행 프로그램" values={value} onChange={onChange} /></fieldset> }
 function Settings({ settings, setSettings, onSave, message }) { const emailValues = key => Array.from({ length: 2 }, (_, index) => Array.isArray(settings[key]) ? settings[key][index] || '' : index === 0 ? settings[key] || '' : ''); const updateEmail = (key, index, value) => { const next = emailValues(key); next[index] = value; setSettings({ ...settings, [key]: next }) }; const emailField = (key, label) => <fieldset className="admin-wide admin-email-fields"><legend>{label} <small>최소 1개, 최대 2개</small></legend>{emailValues(key).map((value, index) => <input key={index} type="email" placeholder={`${label} ${index + 1}`} value={value} onChange={event => updateEmail(key, index, event.target.value)} required={index === 0} />)}</fieldset>; const phoneField = (key, label) => <label><span>{label}</span><input type="tel" inputMode="tel" placeholder="010-0000-0000" value={settings[key] || ''} onChange={event => setSettings({ ...settings, [key]: event.target.value })} required /></label>; return <section className="admin-editor admin-settings"><div className="admin-editor-head"><div><span className="field">문의 발송 설정</span><h2>대표 메일·전화 관리</h2></div><Mail size={28} /></div><p>협회 추천 문의와 정기클래스 회원 문의를 각각 대표 메일과 휴대폰으로 받습니다. 선택한 강사에게 정보 전달에 동의한 문의는 강사별 메일과 휴대폰으로 발송됩니다.</p><div className="admin-form">{emailField('matchingEmail', '협회 추천 대표 메일 주소')}{phoneField('matchingPhone', '협회 추천 담당자 전화번호')}{emailField('memberEmail', '정기클래스 회원 메일 주소')}{phoneField('memberPhone', '정기클래스 담당자 전화번호')}</div><div className="admin-actions"><button className="button dark" onClick={onSave}><Save size={18} /> 문의 발송 설정 저장</button>{message && <p className="admin-message">{message}</p>}</div></section> }
-function AboutSettings({ content, setContent, onSave, message }) { const facts = content.facts || defaultAboutContent.facts; const updateFact = (index, key, value) => setContent({ ...content, facts: facts.map((fact, factIndex) => factIndex === index ? { ...fact, [key]: value } : fact) }); return <section className="admin-editor admin-about-settings"><div className="admin-editor-head"><div><span className="field">사이트 콘텐츠</span><h2>협회 소개 수정</h2></div></div><p>홈페이지 협회 소개 문구와 하단의 매칭 분야·참여 대상·정기클래스 내용을 수정할 수 있습니다. 입력한 글자와 줄바꿈이 홈페이지에 그대로 표시됩니다.</p><div className="admin-form"><label className="admin-wide"><span>협회 소개 내용</span><textarea rows="8" value={content.purpose} onChange={event => setContent({ ...content, purpose: event.target.value })} /></label>{facts.map((fact, index) => <fieldset key={index} className="admin-wide admin-about-fact"><legend>{index + 1}. 하단 정보</legend><Field label="항목 제목" value={fact.label} onChange={value => updateFact(index, 'label', value)} /><Field label="강조 문구" value={fact.headline} onChange={value => updateFact(index, 'headline', value)} /><label><span>설명</span><textarea rows="3" value={fact.description} onChange={event => updateFact(index, 'description', event.target.value)} /></label></fieldset>)}</div><div className="admin-actions"><button className="button dark" onClick={onSave}><Save size={18} /> 협회 소개 저장</button>{message && <p className="admin-message">{message}</p>}</div></section> }
+function AboutSettings({ content, setContent, onSave, message }) {
+  const facts = content.facts || defaultAboutContent.facts
+  const story = content.story || defaultStory
+  const update = (key, value) => setContent({ ...content, story: { ...story, [key]: value } })
+  const updateMilestone = (index, key, value) => update('milestones', story.milestones.map((entry, i) => i === index ? { ...entry, [key]: value } : entry))
+  const updateFact = (index, key, value) => setContent({ ...content, facts: facts.map((fact, i) => i === index ? { ...fact, [key]: value } : fact) })
+  const paragraph = (label, key, rows) => <label className="admin-wide"><span>{label}</span>
+    <textarea rows={rows} value={story[key]} onChange={event => update(key, event.target.value)} /></label>
+
+  return <section className="admin-editor admin-about-settings">
+    <div className="admin-editor-head"><div><span className="field">사이트 콘텐츠</span><h2>협회 소개 수정</h2></div></div>
+    <p>소개글과 연혁, 맺음말을 수정할 수 있습니다. 빈 줄을 넣으면 문단이 나뉩니다. 소개글에서 비워 둔 항목에는 기본 문구가 표시됩니다.</p>
+    <div className="admin-form">
+      {paragraph('슬로건', 'slogan', 2)}
+      {paragraph('인사말과 협회 소개', 'introduction', 8)}
+      {story.milestones.map((entry, i) => <fieldset key={i} className="admin-wide admin-about-fact">
+        <legend>연혁 {i + 1}</legend>
+        <Field label="시기" value={entry.date} onChange={value => updateMilestone(i, 'date', value)} />
+        <Field label="제목" value={entry.title} onChange={value => updateMilestone(i, 'title', value)} />
+        <Field label="주요 활동" value={entry.event} onChange={value => updateMilestone(i, 'event', value)} />
+        <label><span>내용</span><textarea rows="6" value={entry.description} onChange={event => updateMilestone(i, 'description', event.target.value)} /></label>
+      </fieldset>)}
+      <Field wide label="맺음말 제목" value={story.invitationTitle} onChange={value => update('invitationTitle', value)} />
+      {paragraph('초대 글', 'invitation', 5)}
+      {paragraph('강조 문구', 'motto', 3)}
+      {paragraph('마무리 인사', 'thanks', 2)}
+      <label className="admin-wide"><span>협회 활동 안내를 펼쳤을 때 보이는 문구</span>
+        <textarea rows="5" value={content.purpose} onChange={event => setContent({ ...content, purpose: event.target.value })} /></label>
+      {facts.map((fact, index) => <fieldset key={index} className="admin-wide admin-about-fact">
+        <legend>활동 안내 {index + 1}</legend>
+        <Field label="항목 제목" value={fact.label} onChange={value => updateFact(index, 'label', value)} />
+        <Field label="강조 문구" value={fact.headline} onChange={value => updateFact(index, 'headline', value)} />
+        <label><span>설명</span><textarea rows="3" value={fact.description} onChange={event => updateFact(index, 'description', event.target.value)} /></label>
+      </fieldset>)}
+    </div>
+    <div className="admin-actions"><button className="button dark" onClick={onSave}><Save size={18} /> 협회 소개 저장</button>{message && <p className="admin-message">{message}</p>}</div>
+  </section>
+}
+
 function RecruitmentSettings({ content, setContent, onSave, message }) {
   const audiencesValue = content.audiences || defaultClassContent.audiences
   const update = (key, value) => setContent({ ...content, [key]: value })
