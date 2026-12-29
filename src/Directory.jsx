@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ChevronDown, Search } from 'lucide-react'
-import { audiences, fields, instructors, sampleProfiles } from './catalog'
+import { audiences, instructors, sampleProfiles } from './catalog'
+import { inquiryLink } from './pages'
 import { Modal, Reveal } from './ui'
 
 const categoriesOf = person => person.categories?.length ? person.categories : person.category ? [person.category] : []
@@ -11,7 +12,7 @@ const filterInstructorFields = people => people.map(person => {
   return { ...person, categories, category: categories[0] || '' }
 })
 
-function Profile({ person, onClose, choose }) {
+function Profile({ person, onClose }) {
   return <Modal label={`${person.name} 강사 프로필`} className="profile" onClose={onClose}>
     <div className="profile-art"><img src={person.photo} alt={person.name + ' 강사' + (sampleProfiles ? ' 예시 사진' : '')} /></div>
     <div className="profile-text">
@@ -31,18 +32,26 @@ function Profile({ person, onClose, choose }) {
         <h3>학력·경력</h3>
         <ul className="profile-list">{person.educationCareer.map(item => <li key={item}>{item}</li>)}</ul>
       </>}
-      <a className="button dark" href="#contact" onClick={() => choose(person.id)}>이 강사로 문의하기 <ArrowRight size={20} /></a>
+      <a className="button dark" href={inquiryLink(person.id)} onClick={onClose}>이 강사로 문의하기 <ArrowRight size={20} /></a>
     </div>
   </Modal>
 }
 
-export default function Directory({ field, setField, choose }) {
+export default function Directory({ field, setField }) {
   const [audience, setAudience] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(null)
   const [people, setPeople] = useState(instructors)
   useEffect(() => { fetch('/api/instructors').then(response => response.ok ? response.json() : null).then(value => { if (Array.isArray(value)) setPeople(filterInstructorFields(value)) }).catch(() => {}) }, [])
   const availableCategories = useMemo(() => [...new Set(people.flatMap(categoriesOf))], [people])
+  const chips = useRef(null)
+  useEffect(() => {
+    const bar = chips.current
+    const active = bar.querySelector('[aria-pressed="true"]')
+    if (active && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2
+    }
+  }, [field, availableCategories])
   const count = name => people.filter(p => !name || categoriesOf(p).includes(name)).length
   const availableAudiences = useMemo(() => [...new Set([...audiences, ...people.flatMap(p => p.audience || [])])], [people])
   const list = useMemo(() => {
@@ -59,7 +68,7 @@ export default function Directory({ field, setField, choose }) {
         <p>프로필을 눌러 수업 내용을 확인하고, 마음에 드는 강사로 바로 문의하세요.</p>
       </Reveal>
       <div className="filters">
-        <div className="chips" role="group" aria-label="분야 선택">
+        <div ref={chips} className="chips" role="group" aria-label="분야 선택">
           {['', ...availableCategories].map(name => <button type="button" key={name} aria-pressed={field === name} onClick={() => setField(name)}>
             {name || '전체'} <small>{count(name)}</small></button>)}
         </div>
@@ -86,6 +95,6 @@ export default function Directory({ field, setField, choose }) {
         </AnimatePresence>
       </ul> : <div className="empty"><p>조건에 맞는 강사가 없습니다.</p><button type="button" className="button outline" onClick={reset}>조건 초기화</button></div>}
     </div>
-    {open && <Profile person={open} onClose={() => setOpen(null)} choose={id => { setOpen(null); choose(id) }} />}
+    {open && <Profile person={open} onClose={() => setOpen(null)} />}
   </section>
 }

@@ -15,11 +15,10 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 svg { display: block; flex: none; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 h1, h2 { font-weight: 750; letter-spacing: -.04em; line-height: 1.14; text-wrap: balance; }
-h2 { font-size: clamp(34px, 4.3vw, 60px); }
+h1, h2 { font-size: clamp(34px, 4.3vw, 60px); }
 h3, h4 { font-weight: 700; letter-spacing: -.025em; line-height: 1.35; }
 p { color: var(--body); text-wrap: pretty; }
 .wrap { width: min(1280px, 100% - 2 * var(--gutter)); margin-inline: auto; }
-.nowrap { white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; z-index: 100; top: 12px; left: 12px; padding: 12px 20px; border-radius: 12px; background: var(--ink); color: #fff; transform: translateY(-80px); }
 .skip:focus { transform: none; }
@@ -58,6 +57,7 @@ p { color: var(--body); text-wrap: pretty; }
 .bar nav a { padding: 10px 17px; border-radius: 99px; font-size: 16.5px; font-weight: 600; transition: background .2s; }
 .bar nav a:hover { background: var(--mist); }
 .bar nav a[aria-current] { background: var(--honey); }
+.menu nav a[aria-current] svg { opacity: 1; }
 
 dialog { pointer-events: auto; border: 0; padding: 0; color: inherit; max-width: none; max-height: none; }
 html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
@@ -73,36 +73,34 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .menu p { margin-top: 24px; color: var(--ink); font-size: 16px; }
 @keyframes rise { from { opacity: 0; translate: 0 26px; } }
 
-/* 첫 화면: 스크롤하면 액자가 작아지고 소개가 위로 덮입니다 */
-.hero { position: sticky; top: 0; height: 100svh; min-height: 600px; padding: 12px; }
-.hero-frame { position: relative; height: 100%; border-radius: 36px; background: var(--gold); overflow: hidden; transform-origin: 50% 30%; }
+/* 첫 화면은 문구와 사진이 겹치지 않도록 두 영역의 높이를 따로 확보합니다. */
+.hero { padding: 12px; }
+.hero-frame { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 24px); border-radius: 36px; background: var(--gold); overflow: hidden; }
 .hero-arcs { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-copy { position: absolute; z-index: 1; top: clamp(102px, 14.4svh, 170px); left: clamp(24px, 4.6vw, 80px); }
-.hero h1 { font-size: clamp(40px, min(6vw, 9.6svh), 104px); line-height: 1.1; }
+.hero-copy { position: relative; padding: clamp(106px, 13svh, 170px) clamp(24px, 4.6vw, 80px) 16px; }
+.hero h1 { font-size: clamp(40px, min(4.8vw, 7.6svh), 92px); line-height: 1.1; }
+.hero h1 em { color: #8A2A0B; font-style: normal; }
 .hero h1 span { display: block; animation: rise .9s var(--ease) backwards; }
 .hero h1 span + span { animation-delay: .09s; }
-.hero-copy p { width: min(36em, 48vw); margin-top: clamp(14px, 2.2svh, 24px); color: var(--ink); font-size: clamp(17px, 1.35vw, 20px); font-weight: 500; line-height: 1.55; animation: rise .9s var(--ease) .18s backwards; }
+.hero-copy p { max-width: 36em; margin-top: clamp(14px, 2.2svh, 24px); color: var(--ink); font-size: clamp(17px, 1.35vw, 20px); font-weight: 500; line-height: 1.55; animation: rise .9s var(--ease) .18s backwards; }
 .actions { display: flex; gap: 10px; margin-top: clamp(16px, 2.6svh, 30px); animation: rise .9s var(--ease) .26s backwards; }
-.arcade { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; }
-.arcade li { flex: 1; animation: grow 1.1s var(--ease) calc(.15s + var(--i) * 80ms) backwards; }
+.arcade { position: relative; flex: 1; display: flex; align-items: flex-end; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.arcade li { flex: 1 0 150px; scroll-snap-align: start; animation: grow .75s var(--ease) calc(.1s + var(--i) * 40ms) backwards; }
 @keyframes grow { from { translate: 0 70%; } }
 .arcade a { display: block; outline-offset: -6px; }
-.arcade .arch { height: min(25vw, 34.5svh); position: relative; }
+.arcade .arch { height: clamp(162px, min(18vw, 24.5svh), 360px); position: relative; }
 .arcade .arch img { transition: transform .7s var(--ease); transform-origin: 50% 30%; }
 .arcade a:hover .arch img { transform: scale(1.07); }
-.plinth { position: relative; display: block; height: auto; min-height: calc(62px + var(--i) * 6.9svh); margin-bottom: -320px; padding: 17px 18px 0 22px; background: var(--ink); color: #fff; font-size: clamp(16px, 1.32vw, 20px); font-weight: 650; box-sizing: content-box; padding-bottom: 320px; }
+.plinth { display: block; min-height: calc(140px + min(var(--i), 7) * 1.55svh); padding: 13px clamp(12px, 1.2vw, 22px) 14px; background: var(--ink); color: #fff; font-size: clamp(16px, 1.26vw, 20px); }
 .arcade li:nth-child(even) .plinth { background: #382316; }
-.plinth b { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; }
-.plinth small { display: none; margin-top: 10px; color: #CDBDB0; font-size: clamp(15px, 1.12vw, 17px); font-weight: 450; line-height: 1.75; }
+.plinth b { display: flex; justify-content: space-between; gap: 4px; font-weight: 650; }
+.plinth small { display: block; margin-top: 8px; color: #CDBDB0; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.6; }
 .plinth small span { display: block; }
-.plinth svg { margin-top: 5px; color: var(--honey); transition: transform .3s var(--ease); }
-@media (min-width: 861px) and (min-height: 700px) { .arcade li:nth-child(n + 4) .plinth small { display: block; } }
-@media (min-width: 861px) and (min-height: 860px) { .arcade li:nth-child(3) .plinth small { display: block; } }
+.plinth svg { margin-top: 4px; color: var(--honey); transition: transform .3s var(--ease); }
 .arcade a:hover .plinth svg { transform: translate(3px, -3px); }
-.plinth small { display: block; }
 
 /* 협회 소개 */
-.about { position: relative; z-index: 1; padding: clamp(112px, 10vw, 150px) 0 clamp(80px, 9vw, 130px); border-radius: 44px 44px 0 0; background: #fff; box-shadow: 0 -20px 60px rgb(42 26 16 / 12%); }
+.about { padding-block: clamp(112px, 10vw, 150px) clamp(80px, 9vw, 130px); }
 .lead-title { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -.03em; margin-bottom: 26px; }
 .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: clamp(32px, 7vw, 110px); align-items: end; }
 .words { color: var(--ink); font-size: clamp(27px, 3.5vw, 50px); font-weight: 700; line-height: 1.42; letter-spacing: -.04em; white-space: pre-wrap; }
@@ -120,8 +118,9 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .classes-head { display: flex; align-items: end; justify-content: space-between; gap: 12px 40px; flex-wrap: wrap; }
 .classes h3 { font-size: clamp(27px, min(3.1vw, 5svh), 42px); line-height: 1.25; letter-spacing: -.04em; }
 .recruit { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px clamp(40px, 8vw, 120px); align-items: end; padding-block: clamp(120px, 11vw, 168px) clamp(56px, 6vw, 88px); }
-.recruit h2 { margin-bottom: 26px; font-size: clamp(36px, 4.7vw, 66px); line-height: 1.18; }
-.recruit h2 .nowrap:first-child { color: var(--honey); }
+.recruit h1 span { display: block; }
+.recruit h1 { margin-bottom: 26px; font-size: clamp(36px, 4.7vw, 66px); line-height: 1.18; }
+.recruit h1 span:first-child { color: var(--honey); }
 .recruit p { max-width: 34em; margin-bottom: 14px; color: #E4DAD1; font-size: clamp(17px, 1.4vw, 19.5px); }
 .recruit .button { margin: 22px 0 16px; }
 .recruit small { display: block; color: #BFB0A4; font-size: 16px; }
@@ -157,6 +156,10 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 
 /* 매칭 분야 */
 .fields { padding-block: clamp(112px, 10vw, 150px) clamp(90px, 10vw, 150px); }
+.fields-heading, .fields-heading nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; }
+.fields-heading { justify-content: space-between; }
+.fields-heading svg { transform: rotate(90deg); }
+.fields-heading a:hover svg { transform: translateY(3px) rotate(90deg); }
 .fields-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(40px, 8vw, 120px); align-items: center; }
 .fields-grid > ul > li { border-top: 1.5px solid var(--line); }
 .fields-grid > ul > li:last-child { border-bottom: 1.5px solid var(--line); }
@@ -170,7 +173,7 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .fold p { max-width: 34em; margin-bottom: 18px; font-size: 18px; }
 .fold .text-link { margin: 18px 0 30px; }
 .inline-arch { display: none; }
-.stage { position: relative; aspect-ratio: 1 / 1.06; }
+.stage { position: sticky; top: 120px; align-self: start; aspect-ratio: 1 / 1.06; }
 .stage .arch { position: absolute; inset: 0; overflow: hidden; }
 
 /* 강사 프로필 */
@@ -216,6 +219,7 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 /* 매칭 절차 */
 .steps { padding-block: clamp(112px, 10vw, 150px) clamp(90px, 9vw, 130px); background: var(--gold); }
 .steps .section-head p, .steps li p { color: #46301F; }
+.steps .button { margin-top: 36px; }
 .steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); }
 .step-arch { position: relative; margin-bottom: 26px; border-bottom: 3px solid var(--ink); }
 .step-arch svg:first-child { width: 100%; height: auto; }
@@ -299,11 +303,9 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
   .inline-arch { display: flex; width: min(270px, 78%); height: 310px; margin: 6px 0 22px; overflow: hidden; }
   .contact-intro { position: static; }
   .hero-copy p { width: min(24em, 100vw - 72px); }
-  .arcade { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding-top: 60px; }
-  .arcade::-webkit-scrollbar { display: none; }
   .arcade li { flex: 0 0 clamp(180px, 53vw, 280px); scroll-snap-align: start; }
-  .arcade .arch { height: min(clamp(220px, 70vw, 340px), 38svh); }
-  .plinth { height: auto; min-height: calc(52px + var(--i) * 12px); padding-top: 13px; padding-inline: 18px 14px; font-size: 16.5px; }
+  .arcade .arch { height: min(clamp(216px, 65vw, 340px), 30svh); }
+  .plinth { min-height: 133px; padding-top: 13px; padding-inline: 18px 14px; font-size: 16.5px; }
 }
 @media (max-width: 700px) {
   .about-grid, .facts { grid-template-columns: minmax(0, 1fr); } .facts { gap: 30px; }
@@ -315,10 +317,10 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
   body { font-size: 16.5px; }
   .site-header { top: 18px; } .bar { width: calc(100% - 36px); height: 58px; padding: 0 7px 0 14px; gap: 4px; } .brand { font-size: 17px; gap: 8px; } .brand img { width: 30px; height: 30px; }
   .button.small { min-height: 40px; padding: 0 16px; font-size: 15px; }
-  .hero { padding: 8px; } .hero-frame { border-radius: 28px; } .hero-copy { top: 98px; left: 20px; right: 20px; }
-  .hero h1 { font-size: clamp(36px, min(11.6vw, 7.6svh), 54px); }
+  .hero { padding: 8px; } .hero-frame { min-height: calc(100svh - 16px); border-radius: 28px; } .hero-copy { padding: 94px 20px 24px; }
+  .hero h1 { font-size: clamp(31px, min(10.6vw, 5.2svh), 50px); }
   .hero .button { min-height: 54px; padding: 0 24px; font-size: 17px; }
-  .about { border-radius: 30px 30px 0 0; }
+  .actions { flex-wrap: wrap; }
   .months { overflow-x: auto; scrollbar-width: none; } .months button { flex: 0 0 66px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; } .filters, .search-row { width: 100%; }
   .search { flex: 1; } .search input { width: 100%; }
@@ -332,10 +334,17 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 }
 /* 세로가 짧은 화면 */
 @media (min-width: 861px) and (max-height: 820px) {
-  .arcade .arch { height: min(25vw, 31svh); }
-  .plinth { height: auto; min-height: calc(54px + var(--i) * 6svh); padding-top: 14px; }
+  .hero-copy p, .hero .actions { margin-top: 12px; }
+  .arcade .arch { height: clamp(138px, 21svh, 178px); }
+  .plinth { min-height: calc(130px + min(var(--i), 7) * 1.1svh); padding-block: 10px; }
   .class-card img { height: clamp(112px, 19svh, 156px); } .next h4 { font-size: 26px; }
   .class-text { padding: 16px 22px 18px; } .class-text h4 { font-size: 21px; margin-bottom: 6px; } .class-text p { font-size: 15.5px; line-height: 1.55; margin-bottom: 12px; } .class-text ul { padding-top: 12px; gap: 4px; }
+}
+@media (max-width: 360px) {
+  .bar .brand { font-size: 15px; gap: 5px; }
+  .bar .button.small { padding: 0 11px; }
+  .hero .button { padding: 0 16px; font-size: 16px; }
+  .recruit h1 { font-size: 32px; }
 }
 @media (max-width: 640px) and (max-height: 720px) {
   .arcade .arch { height: min(60vw, 31svh); }

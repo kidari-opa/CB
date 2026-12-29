@@ -17,7 +17,7 @@ export function useStill() {
 }
 
 export function Brand() {
-  return <a className="brand" href="#home"><img src="/association-logo.png?v=2" width="34" height="34" alt="" />충북여가문화협회</a>
+  return <a className="brand" href="/"><img src="/association-logo.png?v=2" width="34" height="34" alt="" />충북여가문화협회</a>
 }
 
 // 열려 있는 동안 배경 스크롤과 포커스를 막고, Esc와 바깥 클릭으로 닫습니다.

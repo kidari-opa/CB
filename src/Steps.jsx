@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { ClipboardPenLine, PhoneCall, UserRoundSearch } from 'lucide-react'
+import { ArrowRight, ClipboardPenLine, PhoneCall, UserRoundSearch } from 'lucide-react'
+import { inquiryLink } from './pages'
 import { C } from './colors'
 import { Reveal } from './ui'
 
@@ -32,6 +33,7 @@ export default function Steps() {
     <div className="wrap">
       <Reveal className="section-head"><h2>매칭 절차</h2><p>문의를 남기면 협회가 수업 구성과 일정까지 함께 조율합니다.</p></Reveal>
       <ol ref={ref}>{steps.map((step, i) => <Step key={i} step={step} index={i} progress={scrollYProgress} />)}</ol>
+      <a className="button dark" href={inquiryLink()}>문의하기 <ArrowRight size={20} /></a>
     </div>
   </section>
 }

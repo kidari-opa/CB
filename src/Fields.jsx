@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
-import { mergeFields } from './catalog'
-import { defaultHomeFields, filterHomeFields } from './homeFields'
+import useHomeFields from './useHomeFields'
 import { Reveal } from './ui'
 
 export default function Fields({ browse }) {
   const [active, setActive] = useState(0)
-  const [people, setPeople] = useState([]), [homeFields, setHomeFields] = useState(defaultHomeFields)
-  useEffect(() => { Promise.all([fetch('/api/instructors'), fetch('/api/home-fields')]).then(async ([instructorsResponse, fieldsResponse]) => { const peopleValue = instructorsResponse.ok ? await instructorsResponse.json() : []; const fieldsValue = fieldsResponse.ok ? await fieldsResponse.json() : null; if (Array.isArray(peopleValue)) setPeople(peopleValue); const visibleFields = filterHomeFields(fieldsValue); if (visibleFields.length) setHomeFields(visibleFields) }).catch(() => {}) }, [])
-  const allFields = homeFields.length ? homeFields : mergeFields(people)
+  const allFields = useHomeFields()
   const field = allFields[active] || allFields[0]
   return <section id="fields" className="fields wrap">
     <Reveal className="section-head">
-      <h2>매칭 분야</h2>
+      <div className="fields-heading">
+        <h1>매칭 분야</h1>
+        <nav aria-label="강사 매칭 바로가기">
+          <a className="text-link" href="#instructors">강사 프로필 <ArrowRight size={18} /></a>
+          <a className="text-link" href="#steps">매칭 절차 <ArrowRight size={18} /></a>
+        </nav>
+      </div>
       <p>어르신, 장애인, 아동, 청소년과 기관에 맞춘 분야별 수업을 연결합니다.</p>
     </Reveal>
     <div className="fields-grid">

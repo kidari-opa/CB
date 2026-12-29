@@ -1,20 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, CalendarDays, UserRound } from 'lucide-react'
-import { classes } from './catalog'
+import { membershipLink } from './pages'
 import { defaultClassContent } from './classContent'
 import { Reveal } from './ui'
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-
-function Recruit({ join, content }) {
+function Recruit({ content }) {
   const titleLines = content.recruitTitle.split('\n')
   return <div className="wrap recruit">
     <Reveal>
-      <h2>{titleLines.map((line, index) => <span key={index} className="nowrap">{line}</span>)}</h2>
+      <h1>{titleLines.map((line, index) => <span key={index}>{line}</span>)}</h1>
       {content.recruitParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-      <a className="button gold" href="#contact" onClick={join}>{content.recruitButton} <ArrowRight size={20} /></a>
+      <a className="button gold" href={membershipLink}>{content.recruitButton} <ArrowRight size={20} /></a>
       <small>{content.recruitNote}</small>
     </Reveal>
     <Reveal delay={.12}>
@@ -25,7 +24,7 @@ function Recruit({ join, content }) {
 }
 
 // 넓은 화면에서는 세로 스크롤로 카드가 가로로 흐르고, 그 외에는 손으로 넘깁니다.
-export default function Classes({ join }) {
+export default function Classes() {
   const section = useRef(null)
   const track = useRef(null)
   const bar = useRef(null)
@@ -49,7 +48,7 @@ export default function Classes({ join }) {
     addEventListener('resize', measure)
     document.fonts?.ready.then(measure)
     return () => { observer.disconnect(); wide.removeEventListener('change', measure); removeEventListener('resize', measure) }
-  }, [])
+  }, [content])
 
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
   const x = useTransform(scrollYProgress, value => -value * travel)
@@ -59,11 +58,12 @@ export default function Classes({ join }) {
   // 좁은 화면에서는 지금 보는 달의 버튼이 보이도록 월 표시줄도 함께 넘깁니다.
   useEffect(() => {
     const button = bar.current.children[current]
+    if (!button) return
     bar.current.scrollTo({ left: button.offsetLeft - bar.current.offsetLeft - (bar.current.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' })
   }, [current])
 
   function go(index) {
-    const ratio = index / (months.length - 1)
+    const ratio = index / Math.max(1, months.length - 1)
     if (travel) window.scrollTo({ top: section.current.getBoundingClientRect().top + scrollY + ratio * travel, behavior: 'smooth' })
     else {
       const box = track.current.parentElement
@@ -72,7 +72,7 @@ export default function Classes({ join }) {
   }
 
   return <section id="classes" className="classes">
-    <Recruit join={join} content={content} />
+    <Recruit content={content} />
     <div ref={section} style={travel ? { height: `calc(100svh + ${travel}px)` } : undefined}>
       <div className={travel ? 'pin' : 'free'}>
         <div className="wrap classes-head">
@@ -80,7 +80,7 @@ export default function Classes({ join }) {
           <p>{content.historyIntro}</p>
         </div>
         <div className="rail" tabIndex={travel ? undefined : 0} role="group" aria-label="2026년 정기클래스 목록"
-          onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / (el.scrollWidth - el.clientWidth)) }}>
+          onScroll={e => { const el = e.currentTarget; if (!travel) mark(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)) }}>
           <motion.ol ref={track} style={{ x }}>
             {visibleItems.map(c => <li key={c.id} className={c.rest ? 'class-card rest' : 'class-card'}>
               <img src={c.photo || `/photos/class-${c.id}.webp`} alt="" loading="lazy" onError={event => { event.currentTarget.src = '/photos/class-3.webp' }} />
@@ -98,7 +98,7 @@ export default function Classes({ join }) {
               <strong>2027년</strong>
               <h4>{content.nextTitle}</h4>
               <p>{content.nextText}</p>
-              <a className="button dark" href="#contact" onClick={join}>{content.nextButton} <ArrowRight size={20} /></a>
+              <a className="button dark" href={membershipLink}>{content.nextButton} <ArrowRight size={20} /></a>
             </li>
           </motion.ol>
         </div>

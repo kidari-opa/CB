@@ -1,6 +1,16 @@
 # 충북여가문화협회 강사 매칭
 
-복지시설·학교·기관 담당자가 프로그램별 강사를 비교한 뒤 협회에 상담을 신청하는 반응형 웹사이트입니다. 협회 소개, 정기클래스, 매칭 분야, 강사 프로필, 매칭 절차, 자주 묻는 질문, 문의하기를 한 페이지에 담았고 개인정보처리방침은 [privacy.html](privacy.html)로 따로 제공합니다.
+복지시설·학교·기관 담당자가 프로그램별 강사를 비교한 뒤 협회에 상담을 신청하는 반응형 웹사이트입니다. 공개 화면은 다섯 페이지로 나뉘고 개인정보처리방침과 관리자는 별도로 유지합니다.
+
+| 주소 | 화면 |
+|---|---|
+| `/` | 홈 |
+| `/about/` | 협회 소개 |
+| `/classes/` | 정기클래스 회원 모집과 월별 수업 이력 |
+| `/matching/` | 매칭 분야, 강사 프로필, 매칭 절차 |
+| `/contact/` | 자주 묻는 질문, 문의하기 |
+
+[페이지 설정](src/pages.js)을 기준으로 메뉴와 각 경로의 HTML을 만듭니다. 이전 주소인 `/#instructors`, `/#contact` 등은 새 페이지의 해당 위치로 이동합니다. 분야는 `field`, 선택한 강사 ID는 `instructor`, 회원 문의는 `kind=member`로 전달합니다. 문의 양식의 연락처나 내용은 주소에 넣지 않습니다.
 
 ## 이전 사이트 복구
 
@@ -117,6 +127,6 @@ npm start
 - 색과 아치 모양은 협회 로고에서 가져왔습니다. 공유용 이미지는 `public/og.jpg`입니다.
 - 사진은 이전 사이트에서 쓰던 것으로, AI로 생성한 예시 이미지입니다. 협회의 실제 수업 사진이나 특정 강사의 사진이 아니며 사이트에도 예시로 표시합니다. 실제 사진이 준비되면 같은 이름으로 교체합니다.
 - [Motion Animate Web](https://github.com/BerkCanpolat/Motion-Animate-Web)의 스크롤 연동 방식을 참고해 코드는 새로 작성했습니다.
-- [Motion](https://github.com/motiondivision/motion)으로 첫 화면 축소, 글자 색 채움, 정기클래스 가로 이동, 아치 그리기를 구현했습니다. 움직임 줄이기 설정을 지원합니다.
+- [Motion](https://github.com/motiondivision/motion)으로 글자 색 채움, 정기클래스 가로 이동, 아치 그리기를 구현했습니다. 움직임 줄이기 설정을 지원합니다.
 - 빌드할 때 [scripts/prerender.js](scripts/prerender.js)가 본문을 HTML로 미리 만들어 검색 엔진이 내용을 읽을 수 있습니다.
 - [Wanted Sans](https://github.com/wanteddev/wanted-sans)는 [SIL OFL](public/wanted-sans-LICENSE.txt)이 적용되며 사이트에서 직접 제공합니다. 아이콘은 [Lucide](https://lucide.dev/)를 사용합니다.

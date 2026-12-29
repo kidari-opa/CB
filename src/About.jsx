@@ -6,7 +6,7 @@ import { Reveal, useStill } from './ui'
 const removeDeletedFieldMention = value => value.replace(/[,，、]?\s*우리\s*가락\s*배우기(?:\s*\(민요\))?/gu, '')
 
 function Word({ progress, range, children }) {
-  const color = useTransform(progress, range, ['#C9BFB6', '#2A1A10'])
+  const color = useTransform(progress, range, ['#796B60', '#2A1A10'])
   return <motion.span style={{ color }}>{children}</motion.span>
 }
 
@@ -28,7 +28,7 @@ export default function About() {
   let wordIndex = 0
   return <section id="about" className="about">
     <div className="wrap">
-      <Reveal as="h2" className="lead-title">협회 소개</Reveal>
+      <Reveal as="h1" className="lead-title">협회 소개</Reveal>
       <div className="about-grid">
         <p className="words" ref={text}>
           {still ? purpose : tokens.map((token, i) => /\s+/.test(token) ? token : <Word key={i} progress={scrollYProgress} range={[wordIndex++ / wordCount, wordIndex / wordCount]}>{token}</Word>)}
