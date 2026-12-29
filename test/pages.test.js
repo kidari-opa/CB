@@ -26,11 +26,20 @@ test('each public page renders only its own sections, in order', async () => {
       const html = render(page)
       assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]), ids)
       assert.equal(html.match(/<h1\b/g)?.length, 1)
+      assert.doesNotMatch(html, /협회 활동 안내/)
+      assert.equal(html.includes('class="matching-guide"'), path === '/matching/')
+      assert.equal(html.includes('class="wrap membership-guide"'), path === '/classes/')
+      if (path === '/matching/') assert.match(html, /<dt>매칭 분야<\/dt>[\s\S]+<dt>참여 대상<\/dt>/)
+      if (path === '/classes/') {
+        assert.ok(html.includes('href="' + membershipLink + '"'))
+        assert.match(html, /정기클래스 회원 모집[\s\S]+기초부터 전문과정까지/)
+      }
       if (path === '/about/') {
         assert.match(html, /<audio [^>]*src="\/audio\/together\.mp3"/)
         assert.doesNotMatch(html, /autoplay/i)
         assert.match(html, /2014년 1월[\s\S]+2018년[\s\S]+2023년/)
-        assert.match(html, /여러분과 함께 만들어 갈 내일/)
+        assert.match(html, /여러분과 함께 만들어 갈 내일[\s\S]+href="\/classes\/">정기클래스 둘러보기/)
+        assert.doesNotMatch(html, /<dt>매칭 분야|<dt>참여 대상|정기클래스 회원 모집/)
       } else assert.doesNotMatch(html, /<audio\b/)
       assert.match(html, /href="\/admin"/)
       assert.match(html, /href="\/privacy.html"/)

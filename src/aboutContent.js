@@ -1,11 +1,11 @@
-import { audiences, classes, fields } from './catalog.js'
+import { audiences, fields } from './catalog.js'
 
 export const defaultAboutContent = {
   purpose: '충북 지역 사회복지시설과 주민에게 질 높은 여가·문화·건강 교육 프로그램을 보급하고, 현장 경험이 풍부한 전문 강사의 활동을 지원합니다.',
   facts: [
     { label: '매칭 분야', headline: `${fields.length}개 분야`, description: `${fields.map(field => field.name).join(', ')}.` },
-    { label: '참여 대상', headline: `${audiences.length}개 대상 맞춤`, description: `${audiences.join(', ')}에 맞춰 수업을 구성합니다.` },
-    { label: '2026년 정기클래스', headline: `${classes.filter(item => !item.rest).length}회 진행`, description: '7·8월을 뺀 3월부터 11월까지, 매달 셋째 월요일 저녁에 열었습니다.' },
+    { label: '참여 대상', headline: '대상별 맞춤 수업', description: `${audiences.join(', ')}에 맞춰 수업을 구성합니다.` },
+    { label: '2027년 정기클래스 회원 모집', headline: '기초부터 전문과정까지', description: '2026년에는 7·8월을 제외하고 3월부터 11월까지 매달 셋째 월요일 저녁에 수업을 열었습니다.' },
   ],
 }
 
@@ -59,4 +59,34 @@ export function readStory(value) {
     motto: text(value?.motto, defaultStory.motto, 500),
     thanks: text(value?.thanks, defaultStory.thanks, 500),
   }
+}
+
+// 이전 안내의 참여 대상 수와 지난 수업 일정은 공개 화면에서만 정리합니다.
+// 관리자가 새로 작성한 문구와 저장 원본은 그대로 둡니다.
+export function readActivityGuide(content) {
+  const [fields, audience, membership] = content.facts
+  const oldAudience = audience.headline === '8개 대상 맞춤'
+    && audience.description === '어르신, 장애인, 아동, 청소년, 일반단체, 종교단체, 기업체, 관공서, 군부대에 맞춰 수업을 구성합니다.'
+  const oldSchedule = membership.description === '7·8월을 뺀 3월부터 11월까지, 매달 셋째 월요일 저녁에 진행하였습니다.'
+  return {
+    purpose: content.purpose,
+    fields: { ...fields, description: fields.description.replace(/[,，、]?\s*우리\s*가락\s*배우기(?:\s*\(민요\))?/gu, '') },
+    audience: oldAudience ? { ...audience, headline: defaultAboutContent.facts[1].headline } : audience,
+    membership: oldSchedule ? { ...membership, description: defaultAboutContent.facts[2].description } : membership,
+  }
+}
+
+// 같은 저장 문서를 쓰는 세 화면 중 현재 화면에서 수정한 부분만 반영합니다.
+export function associationUpdate(saved, draft, view) {
+  if (view === 'about') return { ...saved, story: draft.story }
+  if (view === 'matching') return {
+    ...saved,
+    purpose: draft.purpose,
+    facts: [draft.facts[0], draft.facts[1], saved.facts[2]],
+  }
+  if (view === 'recruitment') return {
+    ...saved,
+    facts: [saved.facts[0], saved.facts[1], draft.facts[2]],
+  }
+  throw new Error('Unknown association content view')
 }

@@ -2,7 +2,25 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
 import useHomeFields from './useHomeFields'
+import useAssociationContent from './useAssociationContent'
 import { Reveal } from './ui'
+
+function MatchingGuide() {
+  const { purpose, fields, audience } = useAssociationContent()
+  return <>
+    <p className="matching-purpose">{purpose}</p>
+    <dl className="matching-guide">
+      <div>
+        <dt>{fields.label}</dt>
+        <dd><strong>{fields.headline}</strong>{fields.description}</dd>
+      </div>
+      <div>
+        <dt>{audience.label}</dt>
+        <dd><strong>{audience.headline}</strong>{audience.description}</dd>
+      </div>
+    </dl>
+  </>
+}
 
 export default function Fields({ browse }) {
   const [active, setActive] = useState(0)
@@ -11,13 +29,13 @@ export default function Fields({ browse }) {
   return <section id="fields" className="fields wrap">
     <Reveal className="section-head">
       <div className="fields-heading">
-        <h1>매칭 분야</h1>
+        <h1>강사 매칭</h1>
         <nav aria-label="강사 매칭 바로가기">
           <a className="text-link" href="#instructors">강사 프로필 <ArrowRight size={18} /></a>
           <a className="text-link" href="#steps">매칭 절차 <ArrowRight size={18} /></a>
         </nav>
       </div>
-      <p>어르신, 장애인, 아동, 청소년과 기관에 맞춘 분야별 수업을 연결합니다.</p>
+      <MatchingGuide />
     </Reveal>
     <div className="fields-grid">
       <ul>

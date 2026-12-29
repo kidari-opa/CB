@@ -3,6 +3,7 @@ import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/rea
 import { ArrowRight, CalendarDays, UserRound } from 'lucide-react'
 import { membershipLink } from './pages'
 import { defaultClassContent } from './classContent'
+import useAssociationContent from './useAssociationContent'
 import { Reveal } from './ui'
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
@@ -21,6 +22,17 @@ function Recruit({ content }) {
       <ul>{content.audiences.map(audience => <li key={audience.title}><b>{audience.title}</b>{audience.text}</li>)}</ul>
     </Reveal>
   </div>
+}
+
+function MembershipGuide() {
+  const { membership } = useAssociationContent()
+  return <aside className="wrap membership-guide" aria-label={membership.label}>
+    <div>
+      <span>{membership.label}</span>
+      <h2>{membership.headline}</h2>
+    </div>
+    <p><CalendarDays size={22} aria-hidden="true" />{membership.description}</p>
+  </aside>
 }
 
 // 넓은 화면에서는 세로 스크롤로 카드가 가로로 흐르고, 그 외에는 손으로 넘깁니다.
@@ -73,6 +85,7 @@ export default function Classes() {
 
   return <section id="classes" className="classes">
     <Recruit content={content} />
+    <MembershipGuide />
     <div ref={section} style={travel ? { height: `calc(100svh + ${travel}px)` } : undefined}>
       <div className={travel ? 'pin' : 'free'}>
         <div className="wrap classes-head">

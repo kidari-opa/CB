@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { Plus } from 'lucide-react'
-import { defaultAboutContent, readStory } from './aboutContent'
+import { ArrowRight } from 'lucide-react'
+import { readStory } from './aboutContent'
+import useAssociationContent from './useAssociationContent'
 import AboutPlayer from './AboutPlayer'
 import { Reveal, useStill } from './ui'
-
-const removeDeletedFieldMention = value => value.replace(/[,，、]?\s*우리\s*가락\s*배우기(?:\s*\(민요\))?/gu, '')
 
 function AboutPhoto() {
   const ref = useRef(null)
@@ -21,25 +20,8 @@ function Paragraphs({ text }) {
   return text.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
 }
 
-function ActivityInfo({ purpose, facts }) {
-  return <details className="about-info">
-    <summary>협회 활동 안내 <Plus size={24} aria-hidden="true" /></summary>
-    <p>{purpose}</p>
-    <dl className="facts">{facts.map((fact, index) => <div key={index}>
-      <dt>{fact.label}</dt>
-      <dd><b>{fact.headline}</b>{fact.label === '매칭 분야' ? removeDeletedFieldMention(fact.description) : fact.description}</dd>
-    </div>)}</dl>
-  </details>
-}
-
 export default function About() {
-  const [content, setContent] = useState(defaultAboutContent)
-  useEffect(() => {
-    fetch('/api/about-content').then(response => response.ok ? response.json() : null).then(value => {
-      if (value?.purpose && Array.isArray(value.facts) && value.facts.length === 3) setContent(value)
-    }).catch(() => {})
-  }, [])
-  const story = readStory(content.story)
+  const story = readStory(useAssociationContent().story)
   return <section id="about" className="about">
     <div className="wrap">
       <div className="about-grid">
@@ -61,7 +43,6 @@ export default function About() {
           </div>
         </Reveal>)}
       </ol>
-      <ActivityInfo purpose={content.purpose} facts={content.facts} />
     </div>
     <div className="invitation">
       <div className="wrap">
@@ -72,6 +53,7 @@ export default function About() {
         <div>
           <strong>{story.motto}</strong>
           <p>{story.thanks}</p>
+          <a className="button dark" href="/classes/">정기클래스 둘러보기 <ArrowRight size={20} aria-hidden="true" /></a>
         </div>
       </div>
     </div>

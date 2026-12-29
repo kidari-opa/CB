@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { defaultAboutContent, defaultStory } from '../src/aboutContent.js'
+import { associationUpdate, defaultAboutContent, defaultStory, readActivityGuide } from '../src/aboutContent.js'
 import { handleAdmin } from '../worker/admin.js'
 import { serveAboutAudio } from '../worker/aboutAudio.js'
 
@@ -51,4 +51,40 @@ test('the editor can update the introduction and history without changing the ac
   assert.equal(saved.status, 200)
   assert.deepEqual(await (await request('about-content')).json(), about)
   assert.equal((await request('admin/about-content', { method: 'PUT', body: '{}' })).status, 401)
+})
+
+test('saving one page excludes unsaved edits to the other two pages', () => {
+  const saved = { ...defaultAboutContent, story: defaultStory }
+  const draft = {
+    story: { ...defaultStory, slogan: '새 슬로건' },
+    purpose: '새 소개 문구',
+    facts: saved.facts.map(fact => ({ ...fact, headline: fact.headline + ' 수정' })),
+  }
+  const matching = associationUpdate(saved, draft, 'matching')
+  assert.deepEqual(matching, {
+    story: saved.story, purpose: draft.purpose, facts: [draft.facts[0], draft.facts[1], saved.facts[2]],
+  })
+  const classes = associationUpdate(matching, draft, 'recruitment')
+  assert.deepEqual(classes, { ...draft, story: saved.story })
+  assert.deepEqual(associationUpdate(classes, draft, 'about'), draft)
+  assert.deepEqual(associationUpdate(saved, draft, 'about'), { ...saved, story: draft.story })
+})
+
+test('the public guide clarifies legacy copy while preserving saved and custom text', () => {
+  const content = structuredClone(defaultAboutContent)
+  const [fields, audience, membership] = content.facts
+  fields.description = '음악, 우리 가락 배우기(민요)'
+  audience.headline = '8개 대상 맞춤'
+  audience.description = '어르신, 장애인, 아동, 청소년, 일반단체, 종교단체, 기업체, 관공서, 군부대에 맞춰 수업을 구성합니다.'
+  membership.description = '7·8월을 뺀 3월부터 11월까지, 매달 셋째 월요일 저녁에 진행하였습니다.'
+  const original = structuredClone(content)
+  const guide = readActivityGuide(content)
+  assert.equal(guide.fields.description, '음악')
+  assert.equal(guide.audience.headline, '대상별 맞춤 수업')
+  assert.match(guide.membership.description, /^2026년/)
+  assert.deepEqual(content, original)
+  audience.headline = '모두를 위한 수업'
+  membership.description = '정확한 일정은 문의해 주세요.'
+  assert.deepEqual(readActivityGuide(content).audience, audience)
+  assert.deepEqual(readActivityGuide(content).membership, membership)
 })
