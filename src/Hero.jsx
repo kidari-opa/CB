@@ -20,7 +20,7 @@ export default function Hero() {
   const featuredField = fields[featuredIndex % Math.max(fields.length, 1)]
   useEffect(() => {
     if (fields.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-    const timer = window.setInterval(() => setFeaturedIndex(index => (index + 1) % fields.length), 1000)
+    const timer = window.setInterval(() => setFeaturedIndex(index => (index + 1) % fields.length), 3000)
     return () => window.clearInterval(timer)
   }, [fields.length])
   useEffect(() => {
