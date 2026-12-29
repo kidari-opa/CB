@@ -51,7 +51,12 @@ export default function Classes() {
   useIsoLayoutEffect(() => {
     const wide = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
     // 제목부터 월 버튼까지 한 화면에 들어갈 때만 고정합니다.
-    const fits = () => [...track.current.parentElement.parentElement.children].reduce((sum, el) => sum + el.offsetHeight, 84 + 2 * 18 + 8) <= innerHeight
+    const fits = () => {
+      const rows = track.current.parentElement.parentElement.children
+      const railMargin = Math.min(34, Math.max(18, innerHeight * .03))
+      const contentHeight = [...rows].reduce((sum, el) => sum + el.offsetHeight, 0)
+      return 96 + contentHeight + 2 * railMargin + 8 <= innerHeight
+    }
     const measure = () => setTravel(wide.matches && fits() ? Math.max(0, track.current.scrollWidth - track.current.parentElement.clientWidth) : 0)
     measure()
     const observer = new ResizeObserver(measure)
