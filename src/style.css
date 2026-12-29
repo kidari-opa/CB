@@ -449,7 +449,7 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 .admin-form label small { color: #9a8d83; font-weight: 450; }
 .admin-actions { display: flex; align-items: center; gap: 18px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
 .admin-message { color: var(--rust); font-size: 15px; }
-@media (max-width: 700px) { .admin-head { align-items: start; flex-direction: column; } .admin-layout { grid-template-columns: 1fr; } .admin-form { grid-template-columns: 1fr; } .admin-form .admin-wide { grid-column: auto; } .admin-actions { align-items: start; flex-direction: column; } }
+@media (max-width: 700px) { .admin-head { align-items: start; flex-direction: column; } .admin-layout { grid-template-columns: 1fr; } .admin-form { grid-template-columns: 1fr; } .admin-form .admin-wide { grid-column: auto; } .admin-actions { align-items: start; flex-direction: column; } .admin-head-actions, .admin-primary-nav, .admin-utility-nav { width: 100%; justify-content: flex-start; } }
 @media (max-width: 640px) { .legal { flex-wrap: wrap; } }
 
 .admin-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -478,7 +478,9 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
 .admin-custom-option .button { flex: none; }
 .admin-remove-selected { margin-top: 10px; color: var(--rust); font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .admin-remove-selected:disabled { color: #b9afa8; cursor: not-allowed; text-decoration: none; }
-.admin-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-head-actions { display: grid; gap: 10px; justify-items: end; }
+.admin-primary-nav, .admin-utility-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.admin-utility-nav { padding-top: 10px; border-top: 1px solid var(--line); }
 .admin-settings > p { max-width: 58em; margin-bottom: 26px; }
 .admin-home-fields > p { max-width: 58em; margin-bottom: 26px; }
 .admin-home-field-list { display: grid; gap: 24px; }
