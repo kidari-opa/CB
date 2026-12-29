@@ -16,6 +16,13 @@ function Arch({ field, index }) {
 export default function Hero() {
   const fields = useHomeFields()
   const [homeContent, setHomeContent] = useState(defaultHomeContent)
+  const [featuredIndex, setFeaturedIndex] = useState(0)
+  const featuredField = fields[featuredIndex % Math.max(fields.length, 1)]
+  useEffect(() => {
+    if (fields.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const timer = window.setInterval(() => setFeaturedIndex(index => (index + 1) % fields.length), 1000)
+    return () => window.clearInterval(timer)
+  }, [fields.length])
   useEffect(() => {
     fetch('/api/home-content').then(r => r.ok ? r.json() : null).then(value => {
       if (value) setHomeContent({ ...defaultHomeContent, ...value })
@@ -36,6 +43,15 @@ export default function Hero() {
           <a className="button light" href={inquiryLink()}>문의하기</a>
         </div>
       </div>
+      {featuredField && <a className="hero-feature" href={profilesLink(featuredField.name)} aria-label={`${featuredField.name} 분야 강사 보기`}>
+        <span className="hero-feature-photo"><img key={featuredField.name} src={featuredField.photo} alt="" style={{ objectPosition: `${featuredField.focus} 0` }} /></span>
+        <span className="hero-feature-copy" key={featuredField.name}>
+          <small>여가문화 분야</small>
+          <strong>{featuredField.name}<ArrowUpRight size={19} aria-hidden="true" /></strong>
+          <span>{featuredField.text}</span>
+        </span>
+        <span className="hero-feature-progress" aria-hidden="true"><i style={{ width: `${((featuredIndex % fields.length) + 1) / fields.length * 100}%` }} /></span>
+      </a>}
       <ul className="arcade" aria-label="매칭 분야">
         {fields.map((field, i) => <Arch key={field.name} field={field} index={i} />)}
       </ul>
