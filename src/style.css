@@ -84,15 +84,14 @@ dialog::backdrop { background: rgb(42 26 16 / 55%); animation: fade .3s; }
 .hero h1 span + span { animation-delay: .09s; }
 .hero-copy p { max-width: 36em; margin-top: clamp(14px, 2.2svh, 24px); color: var(--ink); font-size: clamp(17px, 1.35vw, 20px); font-weight: 500; line-height: 1.55; animation: rise .9s var(--ease) .18s backwards; }
 .actions { display: flex; gap: 10px; margin-top: clamp(16px, 2.6svh, 30px); animation: rise .9s var(--ease) .26s backwards; }
-.hero-feature { position: absolute; z-index: 1; top: clamp(106px, 13svh, 170px); right: clamp(24px, 4.6vw, 80px); display: grid; grid-template-columns: 164px minmax(250px, 1fr); width: min(500px, 42%); min-height: 220px; overflow: hidden; border-radius: 28px; background: rgb(255 255 255 / 72%); box-shadow: 0 18px 50px rgb(92 75 64 / 15%); backdrop-filter: blur(12px); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.hero-feature { position: absolute; z-index: 1; top: clamp(106px, 13svh, 170px); right: clamp(24px, 4.6vw, 80px); display: grid; grid-template-columns: 410px minmax(460px, 1fr); width: min(1250px, 58%); min-height: 550px; overflow: hidden; border-radius: 36px; background: rgb(255 255 255 / 72%); box-shadow: 0 24px 68px rgb(92 75 64 / 18%); backdrop-filter: blur(12px); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
 .hero-feature:hover { transform: translateY(-4px); box-shadow: 0 22px 58px rgb(92 75 64 / 22%); }
-.hero-feature-photo { min-height: 220px; overflow: hidden; }
+.hero-feature-photo { min-height: 550px; overflow: hidden; }
 .hero-feature-photo img { display: block; width: 100%; height: 100%; object-fit: cover; animation: feature-in .75s var(--ease); }
-.hero-feature-copy { display: grid; align-content: center; gap: 7px; padding: 22px 24px 25px; animation: feature-in .75s var(--ease); }
-.hero-feature-copy small { color: var(--brown); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
-.hero-feature-copy strong { display: flex; align-items: center; justify-content: space-between; gap: 7px; font-size: 24px; line-height: 1.25; }
-.hero-feature-copy strong svg { color: var(--orange); flex: none; }
-.hero-feature-copy > span { display: -webkit-box; overflow: hidden; color: var(--body); font-size: 15px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.hero-feature-copy { display: grid; align-content: center; gap: 12px; padding: 44px 50px 50px; animation: feature-in .75s var(--ease); }
+.hero-feature-copy small { color: var(--brown); font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+.hero-feature-copy strong { display: flex; align-items: center; justify-content: space-between; gap: 7px; font-size: 40px; line-height: 1.25; }
+.hero-feature-copy > span { display: -webkit-box; overflow: hidden; color: var(--body); font-size: 24px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
 .hero-feature-progress { position: absolute; right: 0; bottom: 0; left: 0; height: 4px; background: rgb(255 255 255 / 48%); }
 .hero-feature-progress i { display: block; height: 100%; background: var(--orange); transition: width .8s var(--ease); }
 @keyframes feature-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
@@ -375,7 +374,12 @@ footer .top { justify-self: end; background: rgb(255 255 255 / 12%); } footer .t
   .contact-intro { position: static; }
   .hero-copy { max-width: none; }
   .hero-copy p { width: min(24em, 100vw - 72px); }
-  .hero-feature { position: relative; top: auto; right: auto; align-self: flex-end; width: min(390px, calc(100% - 48px)); margin: 0 24px 18px; }
+  .hero-feature { position: relative; top: auto; right: auto; align-self: flex-end; grid-template-columns: 164px minmax(190px, 1fr); width: min(390px, calc(100% - 48px)); min-height: 220px; margin: 0 24px 18px; }
+  .hero-feature-photo { min-height: 220px; }
+  .hero-feature-copy { gap: 7px; padding: 22px 24px 25px; }
+  .hero-feature-copy small { font-size: 13px; }
+  .hero-feature-copy strong { font-size: 24px; }
+  .hero-feature-copy > span { font-size: 15px; }
   .arcade li { flex: 0 0 clamp(180px, 53vw, 280px); scroll-snap-align: start; }
   .arcade .arch { height: min(clamp(216px, 65vw, 340px), 30svh); }
   .plinth { min-height: 133px; padding-top: 13px; padding-inline: 18px 14px; font-size: 16.5px; }

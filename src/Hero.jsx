@@ -43,15 +43,15 @@ export default function Hero() {
           <a className="button light" href={inquiryLink()}>문의하기</a>
         </div>
       </div>
-      {featuredField && <a className="hero-feature" href={profilesLink(featuredField.name)} aria-label={`${featuredField.name} 분야 강사 보기`}>
+      {featuredField && <div className="hero-feature">
         <span className="hero-feature-photo"><img key={featuredField.name} src={featuredField.photo} alt="" style={{ objectPosition: `${featuredField.focus} 0` }} /></span>
         <span className="hero-feature-copy" key={featuredField.name}>
           <small>여가문화 분야</small>
-          <strong>{featuredField.name}<ArrowUpRight size={19} aria-hidden="true" /></strong>
+          <strong>{featuredField.name}</strong>
           <span>{featuredField.text}</span>
         </span>
         <span className="hero-feature-progress" aria-hidden="true"><i style={{ width: `${((featuredIndex % fields.length) + 1) / fields.length * 100}%` }} /></span>
-      </a>}
+      </div>}
       <ul className="arcade" aria-label="매칭 분야">
         {fields.map((field, i) => <Arch key={field.name} field={field} index={i} />)}
       </ul>
